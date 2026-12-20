@@ -2,7 +2,7 @@
 """
 push_to_system.py — Repository -> ~/workstation & Live PC Deployer
 
-Deploys edits made in linux-ricing-config/ safely onto this machine:
+Deploys edits made in slate-arch/ safely onto this machine:
   1. Backs up every overwritten file to ~/.workstation-backups/push-<timestamp>/
   2. Syncs modules/, theme/, scripts/, apps/, manifests/, docs/, system/ -> ~/workstation/
   3. Optionally installs vendored fonts, icons/cursors & wallpapers (--assets)

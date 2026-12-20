@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Zero-Git Bootstrapper — Run on a fresh Arch Linux install:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/yashthorat7/linux-ricing-config/main/boot.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/yashthorat7/slate-arch/main/boot.sh)
 # Override REPO_URL if using a fork:
-#   REPO_URL="https://github.com/<YOU>/linux-ricing-config.git" bash <(curl -fsSL ...)
+#   REPO_URL="https://github.com/<YOU>/slate-arch.git" bash <(curl -fsSL ...)
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/yashthorat7/linux-ricing-config.git}"
-TARGET_DIR="${TARGET_DIR:-$HOME/linux-ricing-config}"
+REPO_URL="${REPO_URL:-https://github.com/yashthorat7/slate-arch.git}"
+TARGET_DIR="${TARGET_DIR:-$HOME/slate-arch}"
 
 if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
   echo "[FAIL] Run boot.sh as your normal user, not root." >&2
@@ -15,7 +15,7 @@ fi
 
 if [[ "$REPO_URL" == *"<USER>"* ]]; then
   echo "[INFO] Set REPO_URL to your GitHub repository URL before running boot.sh:" >&2
-  echo "       REPO_URL=https://github.com/<YOU>/linux-ricing-config.git bash <(curl -fsSL <url>)" >&2
+  echo "       REPO_URL=https://github.com/<YOU>/slate-arch.git bash <(curl -fsSL <url>)" >&2
   exit 1
 fi
 

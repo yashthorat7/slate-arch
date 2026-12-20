@@ -1,6 +1,6 @@
 # Apps & Customizations Inventory
 
-Every installed application and exact customization stored inside `linux-ricing-config/`:
+Every installed application and exact customization stored inside `slate-arch/`:
 
 | App / Layer | Canonical Repo Path | Key Customizations Captured |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 """
 pull_from_system.py — Live PC & ~/workstation -> Repository Updater
 
-Captures live system & workstation state into linux-ricing-config/:
+Captures live system & workstation state into slate-arch/:
   - All Stow modules (configs, Quickshell, Hyprland, VS Code settings.json, etc.)
   - Theme engine (palette.toml, presets/, build.py, generators/)
   - Scripts, docs, and readable /etc + rEFInd system configs

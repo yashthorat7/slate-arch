@@ -19,7 +19,7 @@ if command -v gum >/dev/null 2>&1; then
   export GUM_CONFIRM_SELECTED_FOREGROUND="#1E1E2E"
 
   gum style --border rounded --border-foreground "#89B4FA" --padding "0 2" \
-    "Arch Workstation — One-Shot Setup (linux-ricing-config)"
+    "Arch Workstation — One-Shot Setup (slate-arch)"
 
   # Step 1: Stack selection
   SELECTED="$(gum choose --no-limit --header "Step 1/3 — Select stacks to install:" \

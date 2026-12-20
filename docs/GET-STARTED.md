@@ -8,8 +8,8 @@ This guide explains how to deploy this workstation from scratch on Arch Linux an
 2. Run the bootstrapper (zero `git` required):
 
    ```bash
-   REPO_URL="https://github.com/<USER>/linux-ricing-config.git" \
-     bash <(curl -fsSL https://raw.githubusercontent.com/<USER>/linux-ricing-config/main/boot.sh)
+   REPO_URL="https://github.com/<USER>/slate-arch.git" \
+     bash <(curl -fsSL https://raw.githubusercontent.com/<USER>/slate-arch/main/boot.sh)
    ```
 
 3. Complete the **3-step `gum` menu**:
@@ -24,7 +24,7 @@ This guide explains how to deploy this workstation from scratch on Arch Linux an
 ### A. You tweaked something on your PC → update the repo
 
 ```bash
-cd linux-ricing-config
+cd slate-arch
 python3 pull_from_system.py --dry-run              # preview what changed
 python3 pull_from_system.py                        # pull into repo + secret scan
 python3 pull_from_system.py --update-manifests     # also add new pacman/AUR pkgs
@@ -35,7 +35,7 @@ python3 pull_from_system.py --commit "feat: ..." --push
 ### B. You edited the repo (or pulled on another machine) → update your PC
 
 ```bash
-cd linux-ricing-config
+cd slate-arch
 python3 push_to_system.py --dry-run                # preview every file action
 python3 push_to_system.py                          # sync, compile theme, restow, reload, verify
 python3 push_to_system.py --assets --install-fonts --extensions

@@ -1,6 +1,6 @@
 <div align="center">
 
-# linux-ricing-config
+# slate-arch
 
 **Reproducible, token-driven, two-way synced Arch Linux + Hyprland + Quickshell workstation.**
 
@@ -11,7 +11,7 @@
 [![Sync](https://img.shields.io/badge/Python%203.11%2B-A6E3A1?style=flat-square)](#two-way-sync)
 [![Stow](https://img.shields.io/badge/GNU%20Stow-F9E2AF?style=flat-square)](https://www.gnu.org/software/stow/)
 [![License](https://img.shields.io/badge/License-MIT-A6ADC8?style=flat-square)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/yashthorat7/linux-ricing-config/ci.yml?branch=main&style=flat-square&label=CI)](.github/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/yashthorat7/slate-arch/ci.yml?branch=main&style=flat-square&label=CI)](.github/workflows/ci.yml)
 
 <br/>
 
@@ -19,7 +19,6 @@
 
 </div>
 
-> **Status:** Prepared locally for publication at `https://github.com/yashthorat7/linux-ricing-config` (not public yet). Once pushed, every link and command below works out of the box.
 
 ---
 
@@ -42,16 +41,16 @@
 ### Option A — One-Line Zero-Git Bootstrap
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/yashthorat7/linux-ricing-config/main/boot.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/yashthorat7/slate-arch/main/boot.sh)
 ```
 
-*(Install `curl` first only if missing on a bare base install: `sudo pacman -Sy --needed curl`. For a fork, prefix with `REPO_URL="https://github.com/<YOU>/linux-ricing-config.git"`.)*
+*(Install `curl` first only if missing on a bare base install: `sudo pacman -Sy --needed curl`. For a fork, prefix with `REPO_URL="https://github.com/<YOU>/slate-arch.git"`.)*
 
 ### Option B — Manual Clone
 
 ```bash
-git clone https://github.com/yashthorat7/linux-ricing-config.git ~/linux-ricing-config
-cd ~/linux-ricing-config
+git clone https://github.com/yashthorat7/slate-arch.git ~/slate-arch
+cd ~/slate-arch
 
 ./install.sh --dry-run   # preview every action & check first
 ./install.sh             # interactive 3-step setup (no manual pacman needed)
@@ -75,7 +74,7 @@ Both scripts share one declarative registry ([`sync/registry.toml`](sync/registr
 
 ```mermaid
 flowchart LR
-    PC["Live PC & ~/workstation/"] -->|"pull_from_system.py"| REPO["linux-ricing-config/"]
+    PC["Live PC & ~/workstation/"] -->|"pull_from_system.py"| REPO["slate-arch/"]
     REPO -->|"push_to_system.py"| PC
     REPO -->|"--commit --push"| GH["GitHub"]
 ```
@@ -144,7 +143,7 @@ Full auto-synced reference (112 binds): [`docs/KEYBINDS.md`](docs/KEYBINDS.md).
 ## Repository Structure
 
 ```text
-linux-ricing-config/
+slate-arch/
 ├── boot.sh                  # Zero-git Arch bootstrapper
 ├── install.sh               # Orchestrator -> installer/00..06 (per-stage verified)
 ├── sync.sh                  # Shortcut -> pull_from_system.py
