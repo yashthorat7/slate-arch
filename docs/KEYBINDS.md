@@ -1,6 +1,6 @@
 # Keybindings & Shortcuts
 
-> Auto-synced from live `hyprctl -j binds` by `pull_from_system.py`.
+> Auto-synced from live `hyprctl -j binds` by `sync/pull_from_system.py`.
 > Caps Lock is remapped via `keyd`: **Tap = `Esc`** · **Hold = `Ctrl`**.
 
 ## Global (90 bindings)
