@@ -1,0 +1,11 @@
+# Foreign / AUR packages installed via yay-bin (unpinned, always latest)
+# Note: `otf-geist` is our primary UI font (Geist); official fallback fonts live in fonts.txt.
+#
+antigravity
+fzf-tab-git
+google-chrome
+otf-geist
+tty-clock
+visual-studio-code-bin
+wayfreeze-git
+yay-bin

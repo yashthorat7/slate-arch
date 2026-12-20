@@ -1,0 +1,4 @@
+[device_match]
+vendor_id = "1ea7"
+product_id = "0067"
+name = "2.4G Wireless Mouse"

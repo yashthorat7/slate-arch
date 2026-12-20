@@ -1,0 +1,63 @@
+# Normalize line endings across platforms
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.py   text eol=lf
+*.toml text eol=lf
+*.lua  text eol=lf
+*.qml  text eol=lf
+*.css  text eol=lf
+*.qss  text eol=lf
+*.conf text eol=lf
+*.ini  text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.jsonc text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.xml  text eol=lf
+
+# Binary assets
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.otf  binary
+*.ttf  binary
+*.zst  binary
+*.exe  binary
+
+# Mark vendored binaries and auto-generated theme outputs cleanly on GitHub
+modules/mpv/.config/mpv/scripts/uosc/bin/* linguist-vendored
+assets/** linguist-vendored
+docs/screenshots/** linguist-vendored
+
+modules/hypr/.config/hypr/theme.lua linguist-generated=true
+modules/hypr/.config/hypr/hyprlock.conf linguist-generated=true
+modules/hypr/.config/hypr/hyprtoolkit.conf linguist-generated=true
+modules/quickshell/.config/quickshell/Theme.qml linguist-generated=true
+modules/quickshell/.config/quickshell/qmldir linguist-generated=true
+modules/fuzzel/.config/fuzzel/fuzzel.ini linguist-generated=true
+modules/mako/.config/mako/config linguist-generated=true
+modules/scripts/.config/workstation/colors.env linguist-generated=true
+modules/glow/.config/glow/catppuccin-mocha.json linguist-generated=true
+modules/ghostty/.config/ghostty/themes/workstation linguist-generated=true
+modules/zsh/.config/starship.toml linguist-generated=true
+modules/btop/.config/btop/themes/workstation.theme linguist-generated=true
+modules/zsh/.config/fastfetch/config.jsonc linguist-generated=true
+modules/yazi/.config/yazi/theme.toml linguist-generated=true
+modules/swayimg/.config/swayimg/config.lua linguist-generated=true
+modules/mpv/.config/mpv/script-opts/uosc.conf linguist-generated=true
+modules/calc/.config/workstation-calc/CalcTheme.qml linguist-generated=true
+modules/calc/.config/workstation-calc/qmldir linguist-generated=true
+modules/gtk/.config/gtk-3.0/settings.ini linguist-generated=true
+modules/gtk/.config/gtk-4.0/settings.ini linguist-generated=true
+modules/gtk/.config/gtk-3.0/gtk.css linguist-generated=true
+modules/gtk/.config/gtk-4.0/gtk.css linguist-generated=true
+modules/mousepad/.local/share/gtksourceview-4/styles/workstation.xml linguist-generated=true
+modules/mousepad/.local/share/mousepad/*.svg linguist-generated=true
+modules/thunar/.local/share/thunar/*.svg linguist-generated=true
+modules/qt/.config/qt6ct/qt6ct.conf linguist-generated=true
+modules/qt/.config/qt6ct/qss/minimal.qss linguist-generated=true
+modules/vscode/.config/Code/User/settings.json linguist-generated=true

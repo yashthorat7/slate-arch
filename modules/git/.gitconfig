@@ -1,0 +1,23 @@
+[user]
+	name = Yash Thorat
+	email = yshthrt@gmail.com
+[init]
+	defaultBranch = main
+[core]
+	autocrlf = input
+	pager = delta
+[safe]
+	directory = /mnt/vault/*
+[credential]
+	helper = /usr/lib/git-core/git-credential-libsecret
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	side-by-side = true
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential

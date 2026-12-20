@@ -1,0 +1,14 @@
+singleton Theme 1.0 Theme.qml
+SvgIcon 1.0 SvgIcon.qml
+Tooltip 1.0 Tooltip.qml
+DrawerShell 1.0 DrawerShell.qml
+CalendarPopup 1.0 CalendarPopup.qml
+CpuPopup 1.0 CpuPopup.qml
+NotifPopup 1.0 NotifPopup.qml
+NotifToasts 1.0 NotifToasts.qml
+AudioPopup 1.0 AudioPopup.qml
+WifiPopup 1.0 WifiPopup.qml
+PowerPopup 1.0 PowerPopup.qml
+LauncherPopup 1.0 LauncherPopup.qml
+ClipboardPopup 1.0 ClipboardPopup.qml
+KeybindsPopup 1.0 KeybindsPopup.qml

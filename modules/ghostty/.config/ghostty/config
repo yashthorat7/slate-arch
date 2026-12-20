@@ -1,0 +1,42 @@
+theme = workstation
+font-family = JetBrainsMono Nerd Font
+font-size = 10
+freetype-load-flags = hinting,no-light
+
+window-decoration = false
+window-padding-x = 10
+window-padding-y = 8
+window-padding-balance = true
+scrollbar = never
+confirm-close-surface = false
+resize-overlay = never
+mouse-hide-while-typing = true
+cursor-style-blink = false
+
+# Mouse: Disable context menu; right-click pastes like VS Code / Windows Terminal
+right-click-action = paste
+
+# Ergonomic Developer Keybinds
+# Ctrl+C copies when text is selected, otherwise sends normal SIGINT (interrupt)
+keybind = performable:ctrl+c=copy_to_clipboard:plain
+# Ctrl+V pastes from clipboard (Note: in Neovim visual block mode use Ctrl+Q, or Ctrl+Shift+V fallback)
+keybind = ctrl+v=paste_from_clipboard
+keybind = ctrl+shift+c=copy_to_clipboard:plain
+keybind = ctrl+shift+v=paste_from_clipboard
+
+# Tabs & Splits (defaults like Ctrl+Shift+F search, Ctrl+Tab, Alt+1..9, Ctrl+Shift+, reload remain active)
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+d=new_split:right
+keybind = ctrl+shift+e=new_split:down
+keybind = ctrl+shift+z=toggle_split_zoom
+keybind = ctrl+shift+equal=equalize_splits
+keybind = alt+h=goto_split:left
+keybind = alt+j=goto_split:down
+keybind = alt+k=goto_split:up
+keybind = alt+l=goto_split:right
+keybind = alt+shift+h=resize_split:left,15
+keybind = alt+shift+j=resize_split:down,15
+keybind = alt+shift+k=resize_split:up,15
+keybind = alt+shift+l=resize_split:right,15
+keybind = ctrl+shift+p=toggle_command_palette

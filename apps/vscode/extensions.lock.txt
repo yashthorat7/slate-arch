@@ -1,0 +1,2 @@
+catppuccin.catppuccin-vsc@3.19.0
+pkief.material-icon-theme@5.41.0

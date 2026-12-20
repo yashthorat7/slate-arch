@@ -1,0 +1,140 @@
+# =============================================================================
+# Workstation Design Tokens — Single Source of Truth
+# =============================================================================
+# Edit values here (or copy a file from presets/ to palette.toml) and run:
+#   ~/.local/bin/theme-apply.sh   (or: python3 ~/workstation/theme/build.py)
+#
+# Every color, typography size, corner radius, border, gap, and animation curve
+# across Hyprland, Quickshell, Calc, Ghostty, Fuzzel, Mako, Yazi, Swayimg, MPV,
+# GTK3/4, Mousepad, Thunar, Qt6, Btop, Fastfetch, Glow, Starship & VS Code
+# compiles directly from this file.
+# =============================================================================
+
+[meta]
+name = "catppuccin-mocha"
+mode = "dark"
+
+[colors]
+bg_base       = "#1E1E2E"  # Base — deepest canvas, lock screen, terminal base
+bg_surface    = "#1E1E2E"  # Base — attached top bar, menus & panels (matches terminal)
+bg_elevated   = "#313244"  # Surface0 — clock dials, raised controls, tooltips
+bg_hover      = "#45475A"  # Surface1 — hover states, active menu items, selections
+border_subtle = "#45475A"  # Surface1 — inactive 1px window borders, panel hairlines
+bar_border    = "#45475A"  # Subtle cool gray — matches Hyprland unfocused border
+accent        = "#89B4FA"  # Blue — active 1px border, focused workspace, primary highlight
+accent_cyan   = "#94E2D5"  # Teal — secondary dev indicators, active submap pill
+fg_bright     = "#FFFFFF"  # Pure white — active selected row highlight in modal pickers
+fg_primary    = "#CDD6F4"  # Text — primary text, active icons
+fg_muted      = "#BAC2DE"  # Subtext1 — secondary labels, occupied workspaces
+fg_dim        = "#6C7086"  # Overlay0 — empty workspaces, disabled states
+status_ok     = "#A6E3A1"  # Green — git clean, connected, system OK
+status_warn   = "#F9E2AF"  # Yellow — warnings, modified files
+status_err    = "#F38BA8"  # Red — muted audio, Sunday highlight, destructive actions
+
+[ansi]
+# Extended terminal ANSI palette slots (used by Ghostty)
+purple         = "#BB9AF7"
+bright_red     = "#F7768E"
+bright_green   = "#B9F27C"
+bright_yellow  = "#FF9E64"
+bright_blue    = "#7AA2F7"
+bright_magenta = "#C099FF"
+bright_cyan    = "#89DDFF"
+
+[syntax]
+# Extended markdown / code-highlight accents (used by Glow)
+subtext0 = "#A6ADC8"
+mauve    = "#CBA6F7"
+peach    = "#FAB387"
+pink     = "#F5C2E7"
+code_bg  = "#181825"
+
+[typography]
+# Font families & GTK/Qt/Fuzzel/Mako base pt sizes
+ui_font      = "Geist"
+ui_weight    = "Medium"
+ui_size      = 9
+mono_font    = "JetBrainsMono Nerd Font"
+mono_size    = 9
+tooltip_size = 12
+
+# App-specific reading/code sizes
+editor_font_size   = 15
+editor_line_height = 1.6
+ghostty_font_size  = 10
+
+# Hierarchical UI pixel scale (Quickshell, GTK/Qt menus & dialogs, Calc)
+px_micro    = 9   # Micro category badges
+px_badge    = 10  # Small pill/format tags
+px_xs       = 11  # Captions, counts, section headers, tabs
+px_sm       = 12  # Compact UI labels, menus, tooltips, dialogs
+px_md       = 13  # Top bar items, popup titles, keybind rows
+px_lg       = 14  # Month header, launcher app rows
+px_xl       = 15  # Modal search inputs, empty states
+px_title    = 17  # Stopwatch dial, alarm digits
+px_icon_btn = 18  # Compact glyph action buttons
+px_clock    = 19  # Digital clock readout
+px_timer    = 20  # Countdown dial readout
+px_hero     = 24  # Hero metric (CPU %)
+
+[geometry]
+bar_height    = 24
+border_width  = 1
+gap_inner     = 2
+gap_outer     = 4
+solo_gap_v    = 132
+solo_gap_h    = 320
+dpi           = 96
+
+# Hierarchical corner-radius scale (px)
+radius_win     = 8    # Windows, modals, dialogs, hyprlock, fuzzel, mako
+radius_popup   = 8    # Drawers, popups, context menus
+radius_fillet  = 8    # Concave shoulders joining top bar & drawers
+radius_control = 6    # Buttons, mode pills, Wi-Fi rows, PowerPopup items
+radius_input   = 5    # Text inputs, search highlight, GTK tooltips
+radius_sm      = 4    # Calendar day cells, keycaps, Thunar selection rows
+radius_tip     = 3    # Compact tooltips & format badges
+radius_bar     = 2    # Progress bars, sparklines, rubberband selection
+radius_hair    = 1.5  # Thin audio / per-core activity meters
+radius_xs      = 1    # Micro sparkline ticks
+
+cursor_theme = "Bibata-Original-Ice"
+cursor_size  = 20
+icon_theme   = "Colloid-Nord-Dark"
+
+[motion]
+# Unified durations (ms) — shared across Quickshell & Hyprland (Hyprland uses ms/100)
+enter_ms        = 260
+exit_ms         = 180
+modal_open_ms   = 210
+modal_close_ms  = 140
+base_ms         = 180
+fade_ms         = 160
+switch_ms       = 140
+hover_ms        = 130
+quick_ms        = 120
+fast_ms         = 100
+toast_in_ms     = 200
+toast_slide_ms  = 250
+toast_out_ms    = 150
+toast_shift_ms  = 240
+
+# Hyprland compositor motion durations (ms)
+win_ms          = 240
+ws_ms           = 420
+layer_ms        = 200
+layer_in_ms     = 220
+layer_out_ms    = 150
+layer_fade_in_ms  = 180
+layer_fade_out_ms = 140
+popup_ms        = 160
+popup_out_ms    = 120
+
+# Standard CSS / Hyprland 4-point cubic-bezier curves
+# (Qt Easing.BezierSpline appends [1.0, 1.0] automatically in Theme.qml)
+bezier_enter  = [0.22, 1.00, 0.36, 1.00]
+bezier_exit   = [0.32, 0.00, 0.67, 0.00]
+bezier_in_out = [0.65, 0.00, 0.35, 1.00]
+bezier_quick  = [0.22, 0.90, 0.30, 1.00]
+bezier_swipe  = [0.32, 0.72, 0.00, 1.00]
+bezier_bar    = [0.25, 0.85, 0.25, 1.00]

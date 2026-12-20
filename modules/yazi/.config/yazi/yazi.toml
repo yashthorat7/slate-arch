@@ -1,0 +1,25 @@
+[mgr]
+ratio          = [1, 3, 3]
+sort_by        = "natural"
+sort_dir_first = true
+linemode       = "size"
+show_hidden    = false
+show_symlink   = false
+scrolloff      = 4
+
+[preview]
+tab_size       = 2
+max_width      = 1200
+max_height     = 1000
+image_quality  = 75
+
+[opener]
+glow = [
+	{ run = '"$HOME/.local/bin/glow-view.sh" --render "$1"', block = true, desc = "Glow", for = "unix" },
+]
+
+[open]
+prepend_rules = [
+	{ url = "*.{md,markdown,mkd}", use = [ "glow", "edit", "reveal" ] },
+	{ mime = "text/{markdown,x-markdown}", use = [ "glow", "edit", "reveal" ] },
+]

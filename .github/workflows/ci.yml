@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate scripts, theme, secrets & links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check shell script syntax
+        run: bash -n boot.sh install.sh sync.sh installer/*.sh scripts/*.sh
+
+      - name: Check Python syntax
+        run: python3 -m py_compile pull_from_system.py push_to_system.py sync/*.py theme/build.py theme/generators/*.py
+
+      - name: Compile theme targets (all presets)
+        run: |
+          TMP_HOME="$(mktemp -d)"
+          trap 'rm -rf "$TMP_HOME"' EXIT
+          mkdir -p "$TMP_HOME/workstation"
+          cp -a theme "$TMP_HOME/workstation/theme"
+          HOME="$TMP_HOME" python3 - <<'PY'
+          import pathlib, subprocess, sys
+          presets = sorted(pathlib.Path("theme/presets").glob("*.toml"))
+          if not presets:
+              sys.exit("No presets found in theme/presets/")
+          for p in presets:
+              print(f"=== Testing preset: {p.name} ===")
+              subprocess.run(
+                  [sys.executable, "theme/build.py", "--palette", str(p)],
+                  check=True,
+              )
+          subprocess.run([sys.executable, "theme/build.py"], check=True)
+          PY
+
+      - name: Secret sanitization scan
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys, tomllib
+          sys.path.insert(0, ".")
+          from sync.sanitize import scan_repo
+          reg = tomllib.loads(pathlib.Path("sync/registry.toml").read_text(encoding="utf-8"))
+          findings = scan_repo(pathlib.Path("."), reg)
+          if findings:
+              for f in findings:
+                  print(f"::error::{f}")
+              sys.exit(1)
+          print("Secret scan passed: 0 findings.")
+          PY
+
+      - name: Verify local Markdown links
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(".")
+          broken = []
+          for md in [root / "README.md", *sorted((root / "docs").glob("*.md"))]:
+              text = md.read_text(encoding="utf-8")
+              for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", text):
+                  target = m.group(1).strip()
+                  if target.startswith(("http://", "https://", "#", "mailto:")):
+                      continue
+                  path_part = target.split("#")[0]
+                  if not path_part:
+                      continue
+                  if not (md.parent / path_part).resolve().exists():
+                      broken.append((str(md), target))
+          if broken:
+              for f, t in broken:
+                  print(f"::error::Broken link in {f}: {t}")
+              sys.exit(1)
+          print("All local Markdown links OK.")
+          PY

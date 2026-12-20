@@ -1,0 +1,10 @@
+# Official pacman font packages (unpinned, always latest)
+#
+# Primary UI font:   Geist -> AUR `otf-geist` (see aur.txt) + vendored in assets/fonts/Geist/
+# Primary Mono font: JetBrainsMono Nerd Font (below) + vendored in assets/fonts/JetBrainsMonoNerdFont/
+# Fallback / CJK / Emoji / Serif glyph coverage: noto-fonts* below.
+#
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-jetbrains-mono-nerd

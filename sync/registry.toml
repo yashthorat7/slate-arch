@@ -1,0 +1,93 @@
+# Declarative source-of-truth registry shared by pull_from_system.py and push_to_system.py
+
+[paths]
+workstation_dir = "~/workstation"
+backup_root = "~/.workstation-backups"
+
+[stow]
+# Safe GNU Stow packages (symlinked directly from ~/workstation/modules/ -> ~)
+packages = [
+  "hypr", "quickshell", "fuzzel", "mako", "ghostty", "zsh", "yazi", "mpv",
+  "swayimg", "gtk", "qt", "vscode", "scripts", "btop", "calc", "electron",
+  "fontconfig", "glow", "htop", "mousepad", "x11", "git", "mise",
+  "wayland-wheeltani", "systemd-user", "xdg",
+]
+
+# Non-xfconf thunar symlinks (xfconfd atomically replaces symlinks on write)
+explicit_symlinks = [
+  ["modules/thunar/.config/Thunar/uca.xml", ".config/Thunar/uca.xml"],
+  ["modules/thunar/.local/share/applications/thunar-bulk-rename.desktop", ".local/share/applications/thunar-bulk-rename.desktop"],
+  ["modules/thunar/.local/share/applications/thunar-settings.desktop", ".local/share/applications/thunar-settings.desktop"],
+  ["modules/thunar/.local/share/thunar/menu-dim.svg", ".local/share/thunar/menu-dim.svg"],
+  ["modules/thunar/.local/share/thunar/menu-hover.svg", ".local/share/thunar/menu-hover.svg"],
+]
+
+[copied_user_files]
+# Live files kept as synced copies (not forced symlinks, because apps replace them)
+files = [
+  ["modules/thunar/.config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml", ".config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"],
+  ["modules/thunar/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml", ".config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml"],
+  ["apps/pavucontrol/pavucontrol.ini", ".config/pavucontrol.ini"],
+]
+
+[system_files]
+# Root-owned /etc files mapped repo-relative <-> live absolute path
+files = [
+  ["system/etc/fonts/local.conf", "/etc/fonts/local.conf"],
+  ["system/etc/keyd/default.conf", "/etc/keyd/default.conf"],
+  ["system/etc/profile.d/freetype2.sh", "/etc/profile.d/freetype2.sh"],
+  ["system/etc/environment", "/etc/environment"],
+  ["system/etc/modprobe.d/nvidia-power.conf", "/etc/modprobe.d/nvidia-power.conf"],
+  ["system/etc/udev/rules.d/60-wayland-wheeltani.rules", "/etc/udev/rules.d/60-wayland-wheeltani.rules"],
+  ["system/etc/systemd/journald.conf.d/00-limit.conf", "/etc/systemd/journald.conf.d/00-limit.conf"],
+  ["system/etc/systemd/system/getty@tty1.service.d/autologin.conf", "/etc/systemd/system/getty@tty1.service.d/autologin.conf"],
+  ["system/etc/systemd/system/mnt-vault.mount.d/10-shutdown-order.conf", "/etc/systemd/system/mnt-vault.mount.d/10-shutdown-order.conf"],
+]
+
+[gsettings]
+schema = "org.gnome.desktop.interface"
+keys = [
+  "color-scheme",
+  "font-name",
+  "icon-theme",
+  "cursor-theme",
+  "cursor-size",
+  "gtk-theme",
+  "gtk-enable-primary-paste",
+]
+
+[assets]
+icon_archives = ["Bibata-Original-Ice", "Colloid-Nord", "Colloid-Nord-Dark"]
+font_dirs = ["Geist", "JetBrainsMonoNerdFont"]
+
+[manifests]
+official = ["core.txt", "desktop.txt", "dev.txt", "fonts.txt"]
+aur = ["aur.txt"]
+
+[security]
+# Files and path fragments that must never be copied into the repo
+blocked_names = [
+  "owlmic.json",
+  "hosts.yml",
+  "id_rsa",
+  "id_ed25519",
+  "Cookies",
+  "Login Data",
+  "credential-user-scope",
+  "app_storage.json",
+]
+ignore_globs = [
+  "__pycache__",
+  "*.pyc",
+  "*.pyo",
+  "*.bak",
+  "*.tmp",
+  "*.swp",
+  ".DS_Store",
+]
+protected_roots = [
+  "/mnt/archive",
+  "/mnt/cold",
+  "/mnt/media",
+  "/mnt/apps",
+]

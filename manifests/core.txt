@@ -1,0 +1,24 @@
+# Core Arch base, kernel, drivers, audio & boot packages (unpinned, always latest)
+#
+base
+base-devel
+btrfs-progs
+egl-wayland
+intel-ucode
+less
+libva-nvidia-driver
+linux
+linux-firmware
+networkmanager
+ntfs-3g
+ntfsprogs
+nvidia-open
+nvidia-utils
+pacman-contrib
+pipewire
+pipewire-pulse
+refind
+sudo
+unzip
+wget
+wireplumber

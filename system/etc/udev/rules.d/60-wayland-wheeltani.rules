@@ -1,0 +1,12 @@
+# Installed by `wayland-wheeltani --install-udev-rule`; remove it with
+# `sudo wayland-wheeltani --remove-udev-rule`.
+ACTION!="add|change", GOTO="wayland_wheeltani_end"
+
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+# One line per configured mouse. Only pointer nodes are opened to the
+# logged-in user: the keyboard interface of a combined receiver keeps
+# its default root-only permissions.
+KERNEL=="event[0-9]*", SUBSYSTEM=="input", ENV{ID_INPUT_MOUSE}=="1", ENV{ID_INPUT_KEYBOARD}!="1", ATTRS{id/vendor}=="1ea7", ATTRS{id/product}=="0067", TAG+="uaccess"
+
+LABEL="wayland_wheeltani_end"

@@ -1,0 +1,2 @@
+-- Add 1-line per-app exceptions here if a future app needs custom floating/chrome behavior
+-- Example: hl.window_rule({ match = { class = "^(my-app)$" }, float = true })

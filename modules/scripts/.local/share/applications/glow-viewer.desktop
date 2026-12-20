@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Glow
+GenericName=Markdown Viewer
+Comment=Render Markdown files in Glow
+Exec=/home/yash/.local/bin/glow-view.sh %f
+Icon=text-markdown
+Terminal=false
+Categories=Utility;TextTools;
+MimeType=text/markdown;text/x-markdown;
+Keywords=markdown;md;viewer;reader;

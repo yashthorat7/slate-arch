@@ -1,0 +1,35 @@
+# Secrets & credentials
+*.key
+*.pem
+*.p12
+.env
+.env.*
+*_secret*
+*_token*
+id_rsa*
+id_ed25519*
+
+# Backups & temp artifacts
+*.bak
+*.swp
+*.tmp
+*~
+.DS_Store
+__pycache__/
+*.py[cod]
+.workstation-backups/
+build/
+
+# Logs & caches
+*.log
+.cache/
+
+# Local secrets & private pairings (never commit)
+owlmic.json
+hosts.yml
+credential-user-scope
+app_storage.json
+
+# Local AI agent guide (keep local, do not push)
+AGENTS.md
+

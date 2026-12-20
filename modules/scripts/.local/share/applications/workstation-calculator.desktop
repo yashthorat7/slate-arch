@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+GenericName=Calculator
+Comment=Clean minimal responsive workstation calculator
+Exec=/home/yash/.local/bin/workstation-calc.sh
+Icon=accessories-calculator
+Terminal=false
+Categories=Utility;Calculator;
+Keywords=calc;math;calculator;scientific;
+StartupWMClass=workstation-calc

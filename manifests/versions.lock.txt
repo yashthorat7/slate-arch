@@ -1,0 +1,139 @@
+# Workstation Exact Version Snapshot (Reference Lockfile)
+# Generated: 2026-12-20 20:18:56 IST
+# Note: manifests/*.txt stay unpinned for always-latest installs.
+
+## System & Kernel
+kernel: 7.3.9-arch1-1
+total_packages: 661
+explicit_official: 90
+explicit_aur: 8
+orphans: 0
+
+## Explicit Official Repo Packages (pacman -Qen)
+base 3-3
+base-devel 1-2
+bat 0.27.0-1
+btop 1.4.8-1
+btrfs-progs 7.3-1
+cliphist 1:0.7.0-2
+cmake 4.5.2-1
+cmatrix 2.0-4
+egl-wayland 4:1.1.24-1
+eza 0.23.5-2
+fastfetch 2.73.0-1
+fd 10.5.2-1
+ffmpeg 2:9.1-4
+ffmpegthumbnailer 2.4.2-1
+fuzzel 1.15.0-5
+fzf 0.75.0-1
+ghostty 1.4.0-2
+git 2.56.1-1
+git-delta 0.24.0-1
+github-cli 2.108.0-1
+glow 3.1.0-1
+gnome-keyring 1:51.1-1
+gpu-screen-recorder 6.2.3-1
+grim 1.5.0-2
+gvfs 1.62.0-3
+gvfs-mtp 1.62.0-3
+htop 3.5.3-1
+hypridle 0.1.8-2
+hyprland 0.57.2-5
+hyprlock 0.9.8-1
+hyprpolkitagent 0.2.0-5
+hyprsunset 0.4.0-3
+intel-ucode 20261110-1
+jq 1.8.2-1
+keyd 2.6.0-5
+less 1:710-1
+libva-nvidia-driver 0.0.19-1
+linux 7.3.9.arch1-1
+linux-firmware 20261124-1
+mako 1.11.0-1
+mise 2026.12.11-1
+mousepad 0.7.0-1
+mpv 1:0.42.0-3
+neovim 0.13.0-1
+networkmanager 1.58.1-3
+ninja 1.13.2-3
+noto-fonts 1:2026.12.01-1
+noto-fonts-cjk 20240730-1
+noto-fonts-emoji 1:20260924-1
+ntfs-3g 2026.11.30-1
+ntfsprogs 2026.11.30-1
+nvidia-open 620.85.02-4
+nvidia-utils 620.85.02-1
+openssh 10.6p2-1
+pacman-contrib 1.13.1-1
+pavucontrol 1:6.2-2
+perl-file-mimeinfo 0.37-1
+pipewire 1:1.6.12-1
+pipewire-pulse 1:1.6.12-1
+pnpm 12.29.0-1
+qt6-wayland 6.12.1-1
+qt6ct 0.11-10
+quickshell 0.3.2-1
+refind 0.14.2-3
+ripgrep 16.0.0-1
+ruff 0.17.8-1
+rustup 1.29.4-1
+satty 0.23.0-1
+slurp 1.5.0-2
+starship 1.28.0-1
+stow 2.4.1-1
+sudo 1.9.17.p2-7
+swaybg 1.2.2-1
+swayimg 5.7-2
+thunar 4.20.11-1
+ttf-jetbrains-mono-nerd 3.5.1-2
+tumbler 4.20.2-3
+unzip 6.0-23
+usbutils 020-1
+uv 0.14.0-1
+wget 1.25.0-6
+wireplumber 0.5.21-1
+wl-clipboard 1:2.3.0-1
+xdg-desktop-portal-gtk 1.15.3-2
+xdg-desktop-portal-hyprland 1.5.0-3
+yazi 26.9.1-2
+zoxide 0.11.0-1
+zsh 5.9.2-1
+zsh-autosuggestions 0.7.1-1
+zsh-syntax-highlighting 0.8.0-2
+
+## Foreign / AUR Packages (pacman -Qem)
+antigravity 2.41.1-1
+fzf-tab-git r298.24105b1-1
+google-chrome 159.0.8154.107-1
+otf-geist 1.10.0-1
+tty-clock 2.3-2
+visual-studio-code-bin 1.150.0-1
+wayfreeze-git r90.59ac913-1
+yay-bin 13.1.0-1
+
+## External Tools & Runtimes
+owlmic: owlmic 1.2.0
+wayland-wheeltani: wayland-wheeltani 1.4.0
+rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+python3: Python 3.14.10
+node: v24.24.0
+pnpm: 12.29.0
+java: openjdk version "17.0.21.1" 2026-11-17
+nvim: NVIM v0.13.0
+hyprland: Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).
+quickshell: Quickshell 0.3.2 (revision , distributed by Arch Linux)
+ghostty: Ghostty 1.4.0-arch2
+fuzzel: fuzzel version: 1.15.0 +cairo +png +svg(resvg) -assertions
+stow: stow (GNU Stow) version 2.4.1
+ffmpeg: ffmpeg version n9.1 Copyright (c) 2000-2026 the FFmpeg developers
+satty: satty 0.23.0
+wl-copy: wl-clipboard 2.3.0
+
+## VS Code Extensions
+catppuccin.catppuccin-vsc@3.19.0
+pkief.material-icon-theme@5.41.0
+
+## Icon & Cursor Themes
+cursor: Bibata-Original-Ice v2.0.6
+icons: Colloid-Nord-Dark

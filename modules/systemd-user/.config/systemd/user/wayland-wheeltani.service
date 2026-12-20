@@ -1,0 +1,22 @@
+[Unit]
+Description=Progressive middle-button autoscroll daemon for Wayland
+Documentation=https://github.com/docloulou/Wayland-Wheeltani
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/home/yash/.cargo/bin/wayland-wheeltani --no-interactive --config /home/yash/.config/wayland-wheeltani/config.toml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=wayland-wheeltani
+RuntimeDirectoryMode=0700
+PrivateTmp=false
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/yash/.config/wayland-wheeltani /tmp
+
+[Install]
+WantedBy=default.target
