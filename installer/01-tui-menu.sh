@@ -37,8 +37,7 @@ if command -v gum >/dev/null 2>&1; then
   grep -q "AUR" <<<"$SELECTED" && INSTALL_AUR=1
 
   # Step 2: Theme preset & boot/ergonomics
-  THEME_PRESET="$(gum choose --header "Step 2/3 — Choose theme preset:" \
-    "catppuccin-mocha" "deep-blue" "slate-mono")"
+  THEME_PRESET="catppuccin-mocha"
   gum confirm "Enable TTY1 auto-login straight into Hyprland?" && APPLY_AUTOLOGIN=1 || APPLY_AUTOLOGIN=0
 
   # Step 3: Opt-in advanced settings
@@ -69,16 +68,9 @@ else
   ask_yn "Install AUR & GUI Apps?" y && INSTALL_AUR=1 || INSTALL_AUR=0
 
   echo ""
-  echo "Step 2/3 — Theme preset & boot:"
-  echo "  1) catppuccin-mocha (default)"
-  echo "  2) deep-blue"
-  echo "  3) slate-mono"
-  read -r -p "  Choose preset [1-3]: " preset_choice
-  case "${preset_choice:-1}" in
-    2) THEME_PRESET="deep-blue" ;;
-    3) THEME_PRESET="slate-mono" ;;
-    *) THEME_PRESET="catppuccin-mocha" ;;
-  esac
+  echo "Step 2/3 — Theme & boot:"
+  THEME_PRESET="catppuccin-mocha"
+  echo "  Theme preset: $THEME_PRESET"
   ask_yn "Enable TTY1 auto-login straight into Hyprland?" y && APPLY_AUTOLOGIN=1 || APPLY_AUTOLOGIN=0
 
   echo ""

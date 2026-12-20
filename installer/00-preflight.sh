@@ -25,7 +25,7 @@ verify_step() {
   fi
 }
 
-# Check core bootstrap prerequisites so ./install.sh works even without boot.sh
+# Check core bootstrap prerequisites so ./installer/install.sh works even without boot.sh
 # (note: Arch 'base' does not guarantee python, git, stow, jq, or gum)
 MISSING_BOOT=()
 command -v git >/dev/null 2>&1     || MISSING_BOOT+=(git)

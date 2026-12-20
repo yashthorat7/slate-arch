@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Zero-Git Bootstrapper — Run on a fresh Arch Linux install:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/yashthorat7/slate-arch/main/boot.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/yashthorat7/slate-arch/main/installer/boot.sh)
 # Override REPO_URL if using a fork:
 #   REPO_URL="https://github.com/<YOU>/slate-arch.git" bash <(curl -fsSL ...)
 set -euo pipefail
@@ -30,4 +30,4 @@ else
   git clone --depth 1 "$REPO_URL" "$TARGET_DIR"
 fi
 
-exec bash "$TARGET_DIR/install.sh" "$@"
+exec bash "$TARGET_DIR/installer/install.sh" "$@"

@@ -57,9 +57,9 @@ return {{
     wall_primary = (
         wall_link.resolve()
         if wall_link.exists()
-        else ROOT / "assets/wallpapers/deep-blue-minimal.png"
+        else ROOT / "assets/wallpapers/2026-12-19.png"
     )
-    wall_fallback = ROOT / "assets/wallpapers/deep-blue-minimal.png"
+    wall_fallback = ROOT / "assets/wallpapers/2026-12-19.png"
     lock_wall = wall_primary if wall_primary.exists() else wall_fallback
 
     out.write(

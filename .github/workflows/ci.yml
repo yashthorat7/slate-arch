@@ -23,10 +23,10 @@ jobs:
           python-version: "3.12"
 
       - name: Check shell script syntax
-        run: bash -n boot.sh install.sh sync.sh installer/*.sh scripts/*.sh
+        run: bash -n installer/*.sh sync/*.sh scripts/*.sh
 
       - name: Check Python syntax
-        run: python3 -m py_compile pull_from_system.py push_to_system.py sync/*.py theme/build.py theme/generators/*.py
+        run: python3 -m py_compile sync/*.py theme/build.py theme/generators/*.py
 
       - name: Compile theme targets (all presets)
         run: |

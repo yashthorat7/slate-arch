@@ -2,7 +2,7 @@
 # One-Shot Modular Installer Orchestrator -> delegates to installer/00..06
 set -euo pipefail
 
-REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 export REPO_ROOT
 
 export DRY_RUN=0
@@ -27,7 +27,7 @@ while [[ $# -gt 0 ]]; do
     --no-system)       APPLY_SYSTEM=0; shift ;;
     --with-refind)     APPLY_REFIND=1; shift ;;
     -h|--help)
-      echo "Usage: ./install.sh [--dry-run] [--non-interactive] [--preset <name>] [--no-system] [--with-refind]"
+      echo "Usage: ./installer/install.sh [--dry-run] [--non-interactive] [--preset <name>] [--no-system] [--with-refind]"
       exit 0
       ;;
     *) echo "[FAIL] Unknown flag: $1" >&2; exit 1 ;;
