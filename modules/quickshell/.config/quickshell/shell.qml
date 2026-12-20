@@ -604,7 +604,7 @@ ShellRoot {
             let a0 = acts.length > 0 ? (acts[0].text || "") : "";
             let a1 = acts.length > 1 ? (acts[1].text || "") : "";
             let tStr = Qt.formatDateTime(new Date(), "hh:mm AP");
-            let tMs = isUrgent ? 0 : (n.expireTimeout > 0 ? Math.min(12000, Math.max(2500, n.expireTimeout * 1000)) : 4500);
+            let tMs = isUrgent ? 0 : (n.expireTimeout > 0 ? Math.min(9200, Math.max(1900, Math.round((n.expireTimeout * 1000) / 1.3))) : 3450);
 
             let entry = {
                 nid: nid,

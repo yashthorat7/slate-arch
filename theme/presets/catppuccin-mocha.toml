@@ -114,10 +114,10 @@ switch_ms       = 140
 hover_ms        = 130
 quick_ms        = 120
 fast_ms         = 100
-toast_in_ms     = 200
-toast_slide_ms  = 250
-toast_out_ms    = 150
-toast_shift_ms  = 240
+toast_in_ms     = 155
+toast_slide_ms  = 190
+toast_out_ms    = 115
+toast_shift_ms  = 185
 
 # Hyprland compositor motion durations (ms)
 win_ms          = 240

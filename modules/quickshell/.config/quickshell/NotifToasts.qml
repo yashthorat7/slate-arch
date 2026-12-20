@@ -270,7 +270,7 @@ PanelWindow {
                 }
 
                 Timer {
-                    interval: card.timeoutMs > 0 ? card.timeoutMs : 4000
+                    interval: card.timeoutMs > 0 ? card.timeoutMs : 3080
                     running: card.timeoutMs > 0 && !cardMa.containsMouse
                     repeat: false
                     onTriggered: toastWin.dismissToast(card.nid)

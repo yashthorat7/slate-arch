@@ -65,10 +65,10 @@ Singleton {
     readonly property int animHover: 130
     readonly property int animQuick: 120
     readonly property int animFast: 100
-    readonly property int animToastIn: 200
-    readonly property int animToastSlide: 250
-    readonly property int animToastOut: 150
-    readonly property int animToastShift: 240
+    readonly property int animToastIn: 155
+    readonly property int animToastSlide: 190
+    readonly property int animToastOut: 115
+    readonly property int animToastShift: 185
     readonly property var curveEnter: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0]
     readonly property var curveExit: [0.32, 0.0, 0.67, 0.0, 1.0, 1.0]
     readonly property var curveBar: [0.25, 0.85, 0.25, 1.0, 1.0, 1.0]
