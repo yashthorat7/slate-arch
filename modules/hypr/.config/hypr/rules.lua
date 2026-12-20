@@ -215,7 +215,7 @@ hl.window_rule({
 hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk)$" }, float = true, center = true, size = "960 640" })
 hl.window_rule({ match = { title = "^(Open File|Save File|Select Folder|All Files).*$" }, float = true, center = true, size = "960 640" })
 hl.window_rule({ match = { title = "^(Picture-in-Picture)$" }, float = true, pin = true, keep_aspect_ratio = true, size = "480 270", move = "100%-496 100%-286" })
-hl.window_rule({ match = { class = "^(google-chrome)$", title = "^(Task Manager - Google Chrome|Developer Tools - .*|DevTools - .*)$" }, float = true, center = true, size = "1080 700" })
+hl.window_rule({ match = { class = "^(google-chrome|Google-chrome)$", title = "^(Task Manager - Google Chrome|Developer Tools - .*|DevTools - .*)$" }, float = true, center = true, size = "1080 700" })
 hl.window_rule({ match = { class = "^(pavucontrol|nm-connection-editor|hyprpolkitagent)$" }, float = true, center = true, size = "720 500" })
 hl.window_rule({ match = { class = "^(thunar)$", title = "^(File Operation Progress|Rename.*)$" }, float = true, center = true })
 hl.window_rule({ match = { class = "^(swayimg)$" }, float = true, center = true, size = "1200 760" })
