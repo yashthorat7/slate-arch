@@ -157,7 +157,7 @@ linux-ricing-config/
 ├── apps/                    # VS Code extension lists/locks, GSettings, pavucontrol
 ├── system/                  # /etc configs, /boot/refind_linux.conf & rEFInd theme
 ├── assets/                  # Wallpapers, fonts & lossless .tar.zst icon/cursor archives
-├── manifests/               # Unpinned manifests (98 pkgs, 0 drift) + versions.lock.txt
+├── manifests/               # Unpinned manifests (99 pkgs, 0 drift) + versions.lock.txt
 ├── scripts/                 # verify-workstation.sh (4-gate suite)
 ├── .github/workflows/       # CI: syntax, theme preset builds, secret & link checks
 ├── .gitattributes           # LF normalization, binary & linguist-generated rules

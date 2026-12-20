@@ -1,12 +1,12 @@
 # Workstation Exact Version Snapshot (Reference Lockfile)
-# Generated: 2026-12-20 20:18:56 IST
+# Generated: 2026-12-20 23:47:41
 # Note: manifests/*.txt stay unpinned for always-latest installs.
 
 ## System & Kernel
 kernel: 7.3.9-arch1-1
-total_packages: 661
+total_packages: 682
 explicit_official: 90
-explicit_aur: 8
+explicit_aur: 9
 orphans: 0
 
 ## Explicit Official Repo Packages (pacman -Qen)
@@ -103,6 +103,7 @@ zsh-syntax-highlighting 0.8.0-2
 
 ## Foreign / AUR Packages (pacman -Qem)
 antigravity 2.41.1-1
+claude-desktop 19.39161.4-1
 fzf-tab-git r298.24105b1-1
 google-chrome 159.0.8154.107-1
 otf-geist 1.10.0-1
