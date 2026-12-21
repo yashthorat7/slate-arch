@@ -1,14 +1,25 @@
 export EDITOR=nvim
 export ANDROID_HOME=/mnt/cold/android-sdk
 export ANDROID_AVD_HOME=/mnt/cold/avd-images
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+[[ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]] && PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+[[ -d "$ANDROID_HOME/platform-tools" ]] && PATH="$ANDROID_HOME/platform-tools:$PATH"
+export PATH
 
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 setopt SHARE_HISTORY AUTO_CD HIST_IGNORE_DUPS INTERACTIVE_COMMENTS
 
-autoload -Uz compinit && compinit
+# Run full compaudit at most once every 24h; use fast cached dump otherwise
+autoload -Uz compinit
+_zcd=(~/.zcompdump(N.mh-24))
+if (( ${#_zcd} )); then
+  compinit -C
+else
+  compinit
+fi
+unset _zcd
 
 if [[ -f /usr/share/zsh/plugins/fzf-tab-git/fzf-tab.plugin.zsh ]]; then
   source /usr/share/zsh/plugins/fzf-tab-git/fzf-tab.plugin.zsh
@@ -20,10 +31,25 @@ fi
 [[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && \
   source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
+# mise embeds the caller's PATH, so keep it dynamic
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
-command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
-command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
-command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
+
+# Cache static init scripts; regenerate automatically when a binary updates
+_zsh_cache_source() {
+  local name=$1 bin=$2; shift 2
+  local bin_path cache_dir="$HOME/.cache/zsh" cache_file
+  bin_path=$(command -v "$bin" 2>/dev/null) || return 0
+  cache_file="$cache_dir/${name}.zsh"
+  if [[ ! -s "$cache_file" || "$bin_path" -nt "$cache_file" ]]; then
+    mkdir -p "$cache_dir"
+    "$bin_path" "$@" >| "$cache_file" 2>/dev/null || return 0
+  fi
+  source "$cache_file"
+}
+_zsh_cache_source zoxide   zoxide   init zsh
+_zsh_cache_source starship starship init zsh
+_zsh_cache_source fzf      fzf      --zsh
+unfunction _zsh_cache_source
 
 alias ls='eza --icons --ignore-glob="$RECYCLE.BIN|System Volume Information|Config.Msi|lost+found"'
 alias ll='eza -la --icons'
@@ -43,6 +69,18 @@ alias yp="yazi /mnt/vault/projects"
 # Lightweight on-demand TUI helpers (no startup banner, no bloat)
 alias ff='fastfetch'
 alias sys='fastfetch'
+
+# Detached GUI app launchers (survive Ctrl+C and closing the terminal)
+claude() {
+  setsid -f /usr/bin/claude-desktop "$@" >/dev/null 2>&1 </dev/null
+}
+antigravity() {
+  setsid -f /usr/bin/antigravity \
+    --ozone-platform=wayland \
+    --disable-features=WaylandWindowDecorations,WaylandLinuxDrmSyncobj \
+    --enable-features=OverlayScrollbar \
+    "$@" >/dev/null 2>&1 </dev/null
+}
 matrix() {
   if command -v cmatrix >/dev/null 2>&1; then
     cmatrix -abC blue "$@"

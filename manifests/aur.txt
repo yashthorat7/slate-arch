@@ -11,3 +11,4 @@ tty-clock
 visual-studio-code-bin
 wayfreeze-git
 yay-bin
+zen-browser-bin

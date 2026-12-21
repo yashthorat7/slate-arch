@@ -1,12 +1,12 @@
 # Workstation Exact Version Snapshot (Reference Lockfile)
-# Generated: 2026-12-20 23:47:41
+# Generated: 2026-12-21 02:58:15
 # Note: manifests/*.txt stay unpinned for always-latest installs.
 
 ## System & Kernel
 kernel: 7.3.9-arch1-1
-total_packages: 682
+total_packages: 685
 explicit_official: 90
-explicit_aur: 9
+explicit_aur: 10
 orphans: 0
 
 ## Explicit Official Repo Packages (pacman -Qen)
@@ -111,6 +111,7 @@ tty-clock 2.3-2
 visual-studio-code-bin 1.150.0-1
 wayfreeze-git r90.59ac913-1
 yay-bin 13.1.0-1
+zen-browser-bin 1.27.1b-1
 
 ## External Tools & Runtimes
 owlmic: owlmic 1.2.0

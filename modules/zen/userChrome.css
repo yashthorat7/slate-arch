@@ -1,0 +1,160 @@
+/* ==========================================================================
+ * Zen Browser — Catppuccin Mocha (Slate Arch Workstation Theme)
+ * Matches Quickshell top bar, Hyprland borders, and Geist typography.
+ * Place in: <zen-profile>/chrome/userChrome.css
+ * Requires: toolkit.legacyUserProfileCustomizations.stylesheets = true
+ * ========================================================================== */
+
+:root {
+  --slate-base: #1e1e2e;
+  --slate-mantle: #181825;
+  --slate-surface: #313244;
+  --slate-hover: #45475a;
+  --slate-accent: #89b4fa;
+  --slate-cyan: #94e2d5;
+  --slate-fg: #cdd6f4;
+  --slate-muted: #bac2de;
+  --slate-dim: #6c7086;
+  --slate-err: #f38ba8;
+  --slate-radius: 8px;
+  --slate-radius-sm: 6px;
+  --slate-font: "Geist", sans-serif;
+
+  /* Map into Firefox / Zen native variables */
+  --zen-primary-color: var(--slate-accent) !important;
+  --zen-colors-primary: var(--slate-base) !important;
+  --zen-colors-secondary: var(--slate-surface) !important;
+  --zen-colors-tertiary: var(--slate-base) !important;
+  --zen-colors-border: var(--slate-hover) !important;
+  --zen-main-browser-background: var(--slate-base) !important;
+  --zen-themed-toolbar-bg: var(--slate-base) !important;
+  --toolbar-bgcolor: var(--slate-base) !important;
+  --toolbar-color: var(--slate-fg) !important;
+  --toolbar-field-background-color: var(--slate-surface) !important;
+  --toolbar-field-color: var(--slate-fg) !important;
+  --toolbar-field-border-color: var(--slate-hover) !important;
+  --toolbar-field-focus-background-color: var(--slate-surface) !important;
+  --toolbar-field-focus-color: var(--slate-fg) !important;
+  --toolbar-field-focus-border-color: var(--slate-accent) !important;
+  --lwt-accent-color: var(--slate-base) !important;
+  --lwt-text-color: var(--slate-fg) !important;
+  --arrowpanel-background: var(--slate-base) !important;
+  --arrowpanel-color: var(--slate-fg) !important;
+  --arrowpanel-border-color: var(--slate-hover) !important;
+  --tabpanel-background-color: var(--slate-base) !important;
+}
+
+/* Global clean UI font */
+#navigator-toolbox,
+#zen-sidebar-top-buttons,
+#tabbrowser-tabs,
+#urlbar,
+menupopup,
+panel {
+  font-family: var(--slate-font) !important;
+}
+
+/* Remove extra padding/chrome around the URL bar & toolbar */
+#nav-bar {
+  min-height: 34px !important;
+  padding: 2px 6px !important;
+  background: var(--slate-base) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#urlbar-container {
+  --urlbar-container-height: 28px !important;
+  min-height: 28px !important;
+  padding-block: 0 !important;
+}
+
+#urlbar {
+  --urlbar-height: 28px !important;
+  --urlbar-min-height: 28px !important;
+  font-size: 13px !important;
+}
+
+#urlbar-background {
+  background: var(--slate-surface) !important;
+  border: 1px solid var(--slate-hover) !important;
+  border-radius: var(--slate-radius-sm) !important;
+  box-shadow: none !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background {
+  border-color: var(--slate-accent) !important;
+}
+
+/* Clean URL bar results dropdown */
+#urlbar .urlbarView-body-outer {
+  padding: 4px !important;
+}
+
+.urlbarView-row {
+  border-radius: var(--slate-radius-sm) !important;
+}
+
+.urlbarView-row[selected] {
+  background-color: var(--slate-hover) !important;
+  color: var(--slate-fg) !important;
+}
+
+/* Compact vertical sidebar tabs */
+.tabbrowser-tab .tab-background {
+  border-radius: var(--slate-radius-sm) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.tabbrowser-tab:hover .tab-background {
+  background-color: var(--slate-surface) !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-background {
+  background-color: var(--slate-surface) !important;
+  border-color: var(--slate-hover) !important;
+}
+
+.tabbrowser-tab .tab-label {
+  color: var(--slate-muted) !important;
+  font-size: 12.5px !important;
+}
+
+.tabbrowser-tab[selected="true"] .tab-label {
+  color: var(--slate-fg) !important;
+  font-weight: 500 !important;
+}
+
+/* Flat crisp menus & popovers (match Quickshell drawers) */
+menupopup,
+panel {
+  --panel-background: var(--slate-base) !important;
+  --panel-color: var(--slate-fg) !important;
+  --panel-border-color: var(--slate-hover) !important;
+  --panel-border-radius: var(--slate-radius) !important;
+  --panel-shadow: none !important;
+}
+
+menuitem:hover,
+menu:hover {
+  background-color: var(--slate-surface) !important;
+  border-radius: var(--slate-radius-sm) !important;
+}
+
+/* Slimmer window content border inside Zen */
+#zen-tabbox-wrapper {
+  border-radius: var(--slate-radius) !important;
+  border: 1px solid var(--slate-hover) !important;
+}
+
+/* Minimal scrollbars */
+* {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--slate-hover) transparent !important;
+}
+
+/* Hide window min/max/close buttons (tiling WM handles them) */
+.titlebar-buttonbox-container {
+  display: none !important;
+}

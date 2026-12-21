@@ -1,0 +1,46 @@
+/* ==========================================================================
+ * Zen Browser — Catppuccin Mocha (userContent.css)
+ * Styles new tab, about:* pages, and scrollbars to match Slate Arch.
+ * Place in: <zen-profile>/chrome/userContent.css
+ * ========================================================================== */
+
+:root {
+  --slate-base: #1e1e2e;
+  --slate-surface: #313244;
+  --slate-hover: #45475a;
+  --slate-accent: #89b4fa;
+  --slate-fg: #cdd6f4;
+  --slate-muted: #bac2de;
+}
+
+/* Dark Catppuccin new tab / internal pages */
+@-moz-document url("about:home"),
+  url("about:newtab"),
+  url("about:blank"),
+  url-prefix("about:preferences"),
+  url-prefix("about:addons") {
+  body,
+  html {
+    background-color: var(--slate-base) !important;
+    color: var(--slate-fg) !important;
+    font-family: "Geist", sans-serif !important;
+  }
+
+  .search-wrapper input {
+    background-color: var(--slate-surface) !important;
+    color: var(--slate-fg) !important;
+    border: 1px solid var(--slate-hover) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+  }
+
+  .search-wrapper input:focus {
+    border-color: var(--slate-accent) !important;
+  }
+}
+
+/* Thin Catppuccin scrollbars everywhere */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--slate-hover) transparent;
+}

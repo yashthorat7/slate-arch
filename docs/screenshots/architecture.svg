@@ -1,134 +1,180 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 444" width="960" height="444" role="img" aria-labelledby="arch-title arch-desc">
-  <title id="arch-title">Slate Arch Architecture and Sync Flow</title>
-  <desc id="arch-desc">Architecture diagram showing two-way sync between ~/workstation and the slate-arch repo, the single-source-of-truth theme engine building 30 targets, and the one-shot Arch Linux installer stages 00 through 06.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 416" width="960" height="416" role="img" aria-labelledby="title desc">
+  <title id="title">slate-arch architecture</title>
+  <desc>Overview of two-way declarative sync, Catppuccin Mocha theme compilation, and the one-shot Arch Linux installer.</desc>
 
   <defs>
+    <style>
+      .sans  { font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono  { font-family: 'JetBrainsMono Nerd Font', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .row-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; fill: #a6adc8; }
+      .card-title { font-size: 14px; font-weight: 700; fill: #cdd6f4; }
+      .card-sub { font-size: 11px; fill: #9399b2; }
+      .card-meta { font-size: 10px; fill: #bac2de; }
+      .edge-label { font-size: 10px; font-weight: 600; fill: #bac2de; }
+      .foot { font-size: 10.5px; fill: #6c7086; }
+    </style>
+
     <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 1 1 L 9 5 L 1 9 z" fill="#89b4fa" />
+      <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#89b4fa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="arrow-mauve" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 1 1 L 9 5 L 1 9 z" fill="#cba6f7" />
+      <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#cba6f7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 1 1 L 9 5 L 1 9 z" fill="#a6e3a1" />
+      <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#a6e3a1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="arrow-peach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 1 1 L 9 5 L 1 9 z" fill="#fab387" />
+      <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="#fab387" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <style>
-      text { font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    </style>
   </defs>
 
   <!-- Outer Canvas -->
-  <rect x="1" y="1" width="958" height="442" rx="14" fill="#1e1e2e" stroke="#45475a" stroke-width="1.5" />
+  <rect x="0" y="0" width="960" height="416" rx="18" fill="#1e1e2e"/>
+  <rect x="0.75" y="0.75" width="958.5" height="414.5" rx="17.25" fill="none" stroke="#313244" stroke-width="1.5"/>
 
-  <!-- Subtle Header Bar -->
-  <path d="M 1 15 Q 1 1 15 1 L 945 1 Q 959 1 959 15 L 959 48 L 1 48 Z" fill="#181825" />
-  <line x1="1" y1="48" x2="959" y2="48" stroke="#313244" stroke-width="1" />
+  <!-- Subtle Header -->
+  <text x="44" y="42" class="sans" font-size="16" font-weight="700" fill="#cdd6f4">slate-arch</text>
+  <text x="129" y="42" class="sans" font-size="14" font-weight="400" fill="#6c7086">Architecture &amp; Flow</text>
+  <g transform="translate(702, 24)">
+    <rect x="0" y="0" width="214" height="26" rx="13" fill="#252538" stroke="#45475a" stroke-width="1"/>
+    <circle cx="16" cy="13" r="4" fill="#cba6f7"/>
+    <text x="28" y="17" class="sans" font-size="11" font-weight="600" fill="#cdd6f4">Catppuccin Mocha · One Source</text>
+  </g>
+  <line x1="44" y1="60" x2="916" y2="60" stroke="#313244" stroke-width="1"/>
 
-  <!-- Header Dots & Title -->
-  <circle cx="24" cy="25" r="5" fill="#f38ba8" />
-  <circle cx="42" cy="25" r="5" fill="#f9e2af" />
-  <circle cx="60" cy="25" r="5" fill="#a6e3a1" />
-  <text x="80" y="29" fill="#cdd6f4" font-size="13" font-weight="700">slate-arch · Architecture &amp; Pipeline</text>
+  <!-- ==================== ROW 1: TWO-WAY SYNC ==================== -->
+  <text x="44" y="88" class="sans row-label">TWO-WAY SYNC</text>
 
-  <!-- Header Right Badge -->
-  <rect x="708" y="13" width="228" height="23" rx="6" fill="#313244" stroke="#45475a" stroke-width="1" />
-  <circle cx="722" cy="24.5" r="4" fill="#cba6f7" />
-  <text x="734" y="28.5" fill="#cdd6f4" font-size="10.5" font-weight="600">Catppuccin Mocha · One Source</text>
+  <!-- Node 1: ~/workstation/ -->
+  <g transform="translate(44, 100)">
+    <rect x="0" y="0" width="248" height="72" rx="12" fill="#252538" stroke="#89b4fa" stroke-width="1.25"/>
+    <rect x="16" y="20" width="32" height="32" rx="8" fill="#1e2a40"/>
+    <!-- Monitor / Desktop icon -->
+    <rect x="24" y="29" width="16" height="11" rx="2" fill="none" stroke="#89b4fa" stroke-width="1.5"/>
+    <path d="M29 44h6M32 40v4" stroke="#89b4fa" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="60" y="30" class="mono card-title">~/workstation/</text>
+    <text x="60" y="47" class="sans card-sub">Live PC configs · No .git</text>
+    <text x="60" y="61" class="mono card-meta" fill="#89b4fa">GNU Stow → ~/.config/*</text>
+  </g>
 
-  <!-- ==================== LANE 1: TWO-WAY SYNC ==================== -->
-  <text x="40" y="70" fill="#89b4fa" font-size="10" font-weight="700" letter-spacing="1.2">TWO-WAY DECLARATIVE SYNC</text>
+  <!-- Arrows: workstation <-> sync -->
+  <line x1="298" y1="126" x2="350" y2="126" stroke="#89b4fa" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <text x="324" y="118" text-anchor="middle" class="sans edge-label">pull</text>
+  <line x1="350" y1="146" x2="298" y2="146" stroke="#cba6f7" stroke-width="1.5" marker-end="url(#arrow-mauve)"/>
+  <text x="324" y="161" text-anchor="middle" class="sans edge-label">push</text>
 
-  <!-- Left Card: Live PC & ~/workstation -->
-  <rect x="40" y="80" width="232" height="96" rx="10" fill="#313244" stroke="#89b4fa" stroke-width="1.5" />
-  <rect x="40" y="80" width="232" height="4" rx="2" fill="#89b4fa" />
-  <text x="156" y="108" text-anchor="middle" fill="#cdd6f4" font-size="13" font-weight="700">~/workstation/</text>
-  <text x="156" y="128" text-anchor="middle" fill="#a6adc8" font-size="10.5">Live configs · No .git</text>
-  <rect x="64" y="140" width="184" height="22" rx="5" fill="#181825" />
-  <text x="156" y="155" text-anchor="middle" fill="#89b4fa" font-size="10">GNU Stow → ~/.config/*</text>
+  <!-- Node 2: sync/ -->
+  <g transform="translate(356, 100)">
+    <rect x="0" y="0" width="248" height="72" rx="12" fill="#252538" stroke="#94e2d5" stroke-width="1.25"/>
+    <rect x="16" y="20" width="32" height="32" rx="8" fill="#1b3033"/>
+    <!-- Sync arrows icon -->
+    <path d="M24 33h13l-3-3M40 39H27l3 3" fill="none" stroke="#94e2d5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="30" class="mono card-title">sync/</text>
+    <text x="60" y="47" class="sans card-sub">Pull, push &amp; secret scan</text>
+    <text x="60" y="61" class="mono card-meta" fill="#94e2d5">registry.toml · sanitize.py</text>
+  </g>
 
-  <!-- Center Card: sync/ -->
-  <rect x="352" y="80" width="256" height="96" rx="10" fill="#313244" stroke="#94e2d5" stroke-width="1.5" />
-  <rect x="352" y="80" width="256" height="4" rx="2" fill="#94e2d5" />
-  <text x="480" y="108" text-anchor="middle" fill="#cdd6f4" font-size="13" font-weight="700">sync/</text>
-  <text x="480" y="127" text-anchor="middle" fill="#a6adc8" font-size="10">pull_from_system.py · push_to_system.py</text>
-  <rect x="372" y="139" width="216" height="23" rx="5" fill="#181825" />
-  <text x="480" y="154.5" text-anchor="middle" fill="#94e2d5" font-size="10">registry.toml · sanitize.py · sync.sh</text>
+  <!-- Arrows: sync <-> repo -->
+  <line x1="610" y1="126" x2="662" y2="126" stroke="#89b4fa" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <text x="636" y="118" text-anchor="middle" class="sans edge-label">sync</text>
+  <line x1="662" y1="146" x2="610" y2="146" stroke="#cba6f7" stroke-width="1.5" marker-end="url(#arrow-mauve)"/>
+  <text x="636" y="161" text-anchor="middle" class="sans edge-label">apply</text>
 
-  <!-- Right Card: slate-arch Repo -->
-  <rect x="688" y="80" width="232" height="96" rx="10" fill="#313244" stroke="#cba6f7" stroke-width="1.5" />
-  <rect x="688" y="80" width="232" height="4" rx="2" fill="#cba6f7" />
-  <text x="804" y="108" text-anchor="middle" fill="#cdd6f4" font-size="13" font-weight="700">slate-arch Repo</text>
-  <text x="804" y="128" text-anchor="middle" fill="#a6adc8" font-size="10.5">Single Source of Truth</text>
-  <rect x="708" y="140" width="192" height="22" rx="5" fill="#181825" />
-  <text x="804" y="155" text-anchor="middle" fill="#cba6f7" font-size="10">git · modules · apps · assets</text>
+  <!-- Node 3: slate-arch Repo -->
+  <g transform="translate(668, 100)">
+    <rect x="0" y="0" width="248" height="72" rx="12" fill="#252538" stroke="#cba6f7" stroke-width="1.25"/>
+    <rect x="16" y="20" width="32" height="32" rx="8" fill="#2d233d"/>
+    <!-- Git branch icon -->
+    <circle cx="27" cy="30" r="2.2" fill="none" stroke="#cba6f7" stroke-width="1.5"/>
+    <circle cx="27" cy="43" r="2.2" fill="none" stroke="#cba6f7" stroke-width="1.5"/>
+    <circle cx="38" cy="33" r="2.2" fill="none" stroke="#cba6f7" stroke-width="1.5"/>
+    <path d="M27 32.5v8.2M38 35.5c0 4-3 5-11 5" fill="none" stroke="#cba6f7" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="60" y="30" class="sans card-title">slate-arch Repo</text>
+    <text x="60" y="47" class="sans card-sub">Single source of truth</text>
+    <text x="60" y="61" class="mono card-meta" fill="#cba6f7">modules · apps · assets</text>
+  </g>
 
-  <!-- Bidirectional Arrows: Left <-> Center -->
-  <line x1="278" y1="112" x2="344" y2="112" stroke="#89b4fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
-  <text x="311" y="104" text-anchor="middle" fill="#89b4fa" font-size="9.5" font-weight="600">pull</text>
+  <!-- ==================== ROW 2: THEME ENGINE ==================== -->
+  <text x="44" y="200" class="sans row-label">THEME ENGINE</text>
 
-  <line x1="346" y1="146" x2="280" y2="146" stroke="#cba6f7" stroke-width="1.8" marker-end="url(#arrow-mauve)" />
-  <text x="311" y="162" text-anchor="middle" fill="#cba6f7" font-size="9.5" font-weight="600">push</text>
+  <!-- Node 1: palette.toml -->
+  <g transform="translate(44, 212)">
+    <rect x="0" y="0" width="248" height="62" rx="12" fill="#252538" stroke="#45475a" stroke-width="1.25"/>
+    <rect x="16" y="15" width="32" height="32" rx="8" fill="#1e3128"/>
+    <!-- Palette swatches icon -->
+    <circle cx="28" cy="27" r="3" fill="#cba6f7"/>
+    <circle cx="36" cy="27" r="3" fill="#89b4fa"/>
+    <circle cx="28" cy="35" r="3" fill="#a6e3a1"/>
+    <circle cx="36" cy="35" r="3" fill="#fab387"/>
+    <text x="60" y="29" class="mono card-title">theme/palette.toml</text>
+    <text x="60" y="46" class="sans card-sub">Colors, type, radii &amp; motion</text>
+  </g>
 
-  <!-- Bidirectional Arrows: Center <-> Right -->
-  <line x1="614" y1="112" x2="680" y2="112" stroke="#89b4fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
-  <text x="647" y="104" text-anchor="middle" fill="#89b4fa" font-size="9.5" font-weight="600">sync</text>
+  <line x1="298" y1="243" x2="350" y2="243" stroke="#a6e3a1" stroke-width="1.5" marker-end="url(#arrow-green)"/>
 
-  <line x1="682" y1="146" x2="616" y2="146" stroke="#cba6f7" stroke-width="1.8" marker-end="url(#arrow-mauve)" />
-  <text x="647" y="162" text-anchor="middle" fill="#cba6f7" font-size="9.5" font-weight="600">apply</text>
+  <!-- Node 2: build.py -->
+  <g transform="translate(356, 212)">
+    <rect x="0" y="0" width="248" height="62" rx="12" fill="#252538" stroke="#45475a" stroke-width="1.25"/>
+    <rect x="16" y="15" width="32" height="32" rx="8" fill="#1e3128"/>
+    <!-- Sliders / build icon -->
+    <path d="M25 27h14M25 32h14M25 37h14" stroke="#a6e3a1" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="29" cy="27" r="2" fill="#1e3128" stroke="#a6e3a1" stroke-width="1.5"/>
+    <circle cx="35" cy="32" r="2" fill="#1e3128" stroke="#a6e3a1" stroke-width="1.5"/>
+    <circle cx="30" cy="37" r="2" fill="#1e3128" stroke="#a6e3a1" stroke-width="1.5"/>
+    <text x="60" y="29" class="mono card-title">theme/build.py</text>
+    <text x="60" y="46" class="sans card-sub">8 stdlib generators · zero deps</text>
+  </g>
 
-  <!-- ==================== LANE 2: THEME ENGINE ==================== -->
-  <rect x="40" y="198" width="880" height="100" rx="10" fill="#181825" stroke="#45475a" stroke-width="1" stroke-dasharray="4 3" />
-  <text x="62" y="218" fill="#a6e3a1" font-size="10" font-weight="700" letter-spacing="1.2">THEME ENGINE · TOKEN-DRIVEN COMPILATION</text>
+  <line x1="610" y1="243" x2="662" y2="243" stroke="#a6e3a1" stroke-width="1.5" marker-end="url(#arrow-green)"/>
 
-  <!-- Theme Node 1 -->
-  <rect x="62" y="229" width="230" height="54" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="1.4" />
-  <text x="177" y="252" text-anchor="middle" fill="#cdd6f4" font-size="12" font-weight="700">theme/palette.toml</text>
-  <text x="177" y="270" text-anchor="middle" fill="#a6adc8" font-size="10">Catppuccin Mocha design tokens</text>
+  <!-- Node 3: 30 Targets -->
+  <g transform="translate(668, 212)">
+    <rect x="0" y="0" width="248" height="62" rx="12" fill="#252538" stroke="#45475a" stroke-width="1.25"/>
+    <rect x="16" y="15" width="32" height="32" rx="8" fill="#1e3128"/>
+    <!-- Layers icon -->
+    <path d="M32 23l9 4.5-9 4.5-9-4.5zM23 32l9 4.5 9-4.5M23 36.5l9 4.5 9-4.5" fill="none" stroke="#a6e3a1" stroke-width="1.4" stroke-linejoin="round"/>
+    <text x="60" y="29" class="sans card-title">30 Generated Targets</text>
+    <text x="60" y="46" class="sans card-sub">Hyprland · Quickshell · GTK · Qt</text>
+  </g>
 
-  <!-- Arrow -->
-  <line x1="298" y1="256" x2="346" y2="256" stroke="#a6e3a1" stroke-width="1.8" marker-end="url(#arrow-green)" />
+  <!-- ==================== ROW 3: INSTALLER ==================== -->
+  <text x="44" y="302" class="sans row-label">ONE-SHOT INSTALLER</text>
 
-  <!-- Theme Node 2 -->
-  <rect x="354" y="229" width="230" height="54" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="1.4" />
-  <text x="469" y="252" text-anchor="middle" fill="#cdd6f4" font-size="12" font-weight="700">theme/build.py</text>
-  <text x="469" y="270" text-anchor="middle" fill="#a6adc8" font-size="10">8 stdlib generators · zero deps</text>
+  <!-- Node 1: boot.sh -->
+  <g transform="translate(44, 314)">
+    <rect x="0" y="0" width="248" height="62" rx="12" fill="#252538" stroke="#45475a" stroke-width="1.25"/>
+    <rect x="16" y="15" width="32" height="32" rx="8" fill="#352820"/>
+    <!-- Download icon -->
+    <path d="M32 23v11m0 0l-4-4m4 4l4-4M25 38h14" fill="none" stroke="#fab387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="29" class="mono card-title">installer/boot.sh</text>
+    <text x="60" y="46" class="sans card-sub">Zero-git curl bootstrapper</text>
+  </g>
 
-  <!-- Arrow -->
-  <line x1="590" y1="256" x2="638" y2="256" stroke="#a6e3a1" stroke-width="1.8" marker-end="url(#arrow-green)" />
+  <line x1="298" y1="345" x2="350" y2="345" stroke="#fab387" stroke-width="1.5" marker-end="url(#arrow-peach)"/>
 
-  <!-- Theme Node 3 -->
-  <rect x="646" y="229" width="252" height="54" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="1.4" />
-  <text x="772" y="252" text-anchor="middle" fill="#cdd6f4" font-size="12" font-weight="700">30 Generated Targets</text>
-  <text x="772" y="270" text-anchor="middle" fill="#a6adc8" font-size="10">Hyprland · Quickshell · GTK · Qt · VS Code</text>
+  <!-- Node 2: install.sh -->
+  <g transform="translate(356, 314)">
+    <rect x="0" y="0" width="248" height="62" rx="12" fill="#252538" stroke="#45475a" stroke-width="1.25"/>
+    <rect x="16" y="15" width="32" height="32" rx="8" fill="#352820"/>
+    <!-- Bolt / setup icon -->
+    <path d="M33 22l-7 10h6l-1 8 7-10h-6l1-8z" fill="none" stroke="#fab387" stroke-width="1.5" stroke-linejoin="round"/>
+    <text x="60" y="29" class="mono card-title">installer/install.sh</text>
+    <text x="60" y="46" class="sans card-sub">gum menu + bash fallback</text>
+  </g>
 
-  <!-- ==================== LANE 3: INSTALLER PIPELINE ==================== -->
-  <rect x="40" y="318" width="880" height="100" rx="10" fill="#181825" stroke="#45475a" stroke-width="1" stroke-dasharray="4 3" />
-  <text x="62" y="338" fill="#fab387" font-size="10" font-weight="700" letter-spacing="1.2">ONE-SHOT ARCH LINUX INSTALLER</text>
+  <line x1="610" y1="345" x2="662" y2="345" stroke="#fab387" stroke-width="1.5" marker-end="url(#arrow-peach)"/>
 
-  <!-- Installer Node 1 -->
-  <rect x="62" y="349" width="230" height="54" rx="8" fill="#313244" stroke="#fab387" stroke-width="1.4" />
-  <text x="177" y="372" text-anchor="middle" fill="#cdd6f4" font-size="12" font-weight="700">installer/boot.sh</text>
-  <text x="177" y="390" text-anchor="middle" fill="#a6adc8" font-size="10">Zero-git curl bootstrapper</text>
+  <!-- Node 3: Stages 00..06 -->
+  <g transform="translate(668, 314)">
+    <rect x="0" y="0" width="248" height="62" rx="12" fill="#252538" stroke="#45475a" stroke-width="1.25"/>
+    <rect x="16" y="15" width="32" height="32" rx="8" fill="#352820"/>
+    <!-- Check circle icon -->
+    <circle cx="32" cy="31" r="8" fill="none" stroke="#fab387" stroke-width="1.5"/>
+    <path d="M28.5 31.2l2.3 2.3 4.7-4.8" fill="none" stroke="#fab387" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="60" y="29" class="sans card-title">Stages 00 – 06</text>
+    <text x="60" y="46" class="sans card-sub">Stage 05 runs push_to_system.py</text>
+  </g>
 
-  <!-- Arrow -->
-  <line x1="298" y1="376" x2="346" y2="376" stroke="#fab387" stroke-width="1.8" marker-end="url(#arrow-peach)" />
-
-  <!-- Installer Node 2 -->
-  <rect x="354" y="349" width="230" height="54" rx="8" fill="#313244" stroke="#fab387" stroke-width="1.4" />
-  <text x="469" y="372" text-anchor="middle" fill="#cdd6f4" font-size="12" font-weight="700">installer/install.sh</text>
-  <text x="469" y="390" text-anchor="middle" fill="#a6adc8" font-size="10">gum TUI + bash Q&amp;A fallback</text>
-
-  <!-- Arrow -->
-  <line x1="590" y1="376" x2="638" y2="376" stroke="#fab387" stroke-width="1.8" marker-end="url(#arrow-peach)" />
-
-  <!-- Installer Node 3 -->
-  <rect x="646" y="349" width="252" height="54" rx="8" fill="#313244" stroke="#fab387" stroke-width="1.4" />
-  <text x="772" y="372" text-anchor="middle" fill="#cdd6f4" font-size="12" font-weight="700">Stages 00 .. 06</text>
-  <text x="772" y="390" text-anchor="middle" fill="#a6adc8" font-size="10">Stage 05 → sync/push_to_system.py</text>
-
-  <!-- Footer Note -->
-  <text x="480" y="432" text-anchor="middle" fill="#6c7086" font-size="9.5">Every overwritten file backs up to ~/.workstation-backups/ · Secret scanning via sync/sanitize.py</text>
+  <!-- Minimal footer -->
+  <text x="480" y="400" text-anchor="middle" class="sans foot">Backups saved to ~/.workstation-backups/ · Secret scan enforced before sync</text>
 </svg>

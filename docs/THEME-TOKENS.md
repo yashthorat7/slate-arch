@@ -1,19 +1,22 @@
 # Theme Tokens & Scaling Guide
 
-`slate-arch` uses a single cohesive theme: **Catppuccin Mocha**. `theme/palette.toml` (kept in sync with `theme/presets/catppuccin-mocha.toml`) is the **single source of truth** for colors, typography sizes, corner radii, borders, gaps, and motion curves across **30 generated target files** compiled by 8 stdlib-only scripts in `theme/generators/`.
+`theme/palette.toml` is the **single source of truth** for colors, typography sizes, corner radii, borders, gaps, and motion curves across **30 generated target files** in 8 modular generator scripts under `theme/generators/`.
 
 ## Quick Commands
 
 ```bash
-# Recompile theme/palette.toml -> all 30 targets & hot-reload
+# Recompile current palette.toml -> all 30 targets & hot-reload
 ~/.local/bin/theme-apply.sh
 
-# Compile directly from the repo (or test a single generator module)
-python3 theme/build.py
-python3 theme/build.py --only quickshell --only gtk
-```
+# Switch to a preset (catppuccin-mocha, deep-blue, slate-mono)
+~/.local/bin/theme-apply.sh deep-blue
+~/.local/bin/theme-apply.sh --pick
 
-> Never hand-edit generated files (`theme.lua`, `Theme.qml`, `CalcTheme.qml`, `gtk.css`, `minimal.qss`, `fuzzel.ini`, `uosc.conf`, `settings.json`, `catppuccin-mocha.json`, `fastfetch/config.jsonc`, etc.). Edit `theme/palette.toml` and re-run `python3 theme/build.py`.
+# Compile directly (or test one generator module only)
+python3 ~/workstation/theme/build.py
+python3 ~/workstation/theme/build.py --only quickshell --only gtk
+python3 ~/workstation/theme/build.py --palette ~/workstation/theme/presets/slate-mono.toml
+```
 
 ## Token Hierarchy (`theme/palette.toml`)
 
@@ -37,6 +40,6 @@ python3 theme/build.py --only quickshell --only gtk
 | `qt.py` | `qt6ct/qt6ct.conf`, `qt6ct/qss/minimal.qss` |
 | `vscode.py` | `Code/User/settings.json` (preserves user `workbench.colorTheme`) |
 
-## Customizing Tokens
+## Creating a New Theme in 60 Seconds
 
-Edit `theme/palette.toml` (and keep `theme/presets/catppuccin-mocha.toml` matching it), adjust any `[colors]`, `[typography]`, `[geometry]`, or `[motion]` values, and run `python3 theme/build.py` (or `~/.local/bin/theme-apply.sh` to hot-reload live). Missing keys inherit safe defaults automatically via `theme/generators/_helpers.py`.
+Copy `theme/presets/catppuccin-mocha.toml` to `theme/presets/<my-theme>.toml`, edit `[colors]` (and optionally `[ansi]`, `[syntax]`, `[geometry]`), then run `~/.local/bin/theme-apply.sh <my-theme>`. Missing keys inherit safe defaults automatically via `generators/_helpers.py`.

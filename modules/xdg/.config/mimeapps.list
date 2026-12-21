@@ -20,8 +20,11 @@ text/xml=org.xfce.mousepad.desktop
 application/xml=org.xfce.mousepad.desktop
 text/x-shellscript=org.xfce.mousepad.desktop
 application/x-shellscript=org.xfce.mousepad.desktop
+application/xhtml+xml=google-chrome.desktop
 
 [Added Associations]
+text/html=google-chrome.desktop;com.google.Chrome.desktop;
+application/xhtml+xml=google-chrome.desktop;com.google.Chrome.desktop;
 text/plain=com.microsoft.VSCode.desktop;com.mitchellh.ghostty.desktop;org.xfce.mousepad.desktop;
 x-scheme-handler/antigravity=antigravity.desktop;
 text/markdown=glow-viewer.desktop;org.xfce.mousepad.desktop;com.microsoft.VSCode.desktop;
