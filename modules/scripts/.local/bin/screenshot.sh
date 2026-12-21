@@ -48,12 +48,13 @@ hide_cursor_sync() {
     geom="${cx},${cy} 1x1"
   fi
 
-  # 4. Wait for 3 real compositor frame commits so double/triple-buffered scanout
-  #    no longer contains a stale software cursor frame before grim/wayfreeze capture
+  # 4. Wait across real 60Hz frame intervals (~16.7ms each) so double/triple-buffered
+  #    scanout no longer contains a stale software cursor frame before grim/wayfreeze capture
   for i in 1 2 3; do
     grim -g "$geom" -t ppm /dev/null 2>/dev/null \
       || grim -g "0,0 1x1" -t ppm /dev/null 2>/dev/null \
-      || sleep 0.02
+      || true
+    sleep 0.025
   done
 }
 

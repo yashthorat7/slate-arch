@@ -49,6 +49,9 @@ hl.config({
     animate_mouse_windowdragging = false,
     background_color = theme.bg_base,
   },
+  binds = {
+    allow_pin_fullscreen = true,
+  },
 })
 
 -- Unified motion system compiled from theme/palette.toml [motion]
