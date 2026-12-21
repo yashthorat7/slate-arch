@@ -35,6 +35,11 @@ DrawerShell {
     property int newAlarmMin: 0
     property bool newAlarmPm: false
 
+    // Stopwatch laps bottom sheet state
+    property bool lapsSheetOpen: false
+    property bool lapsDragActive: false
+    property real lapsDragY: 0
+
     contentWidth: 432
     contentHeight: 236
     alignRight: false
@@ -105,9 +110,23 @@ DrawerShell {
         } else {
             tipAnchor = null;
             tipText = "";
+            lapsSheetOpen = false;
+            lapsDragActive = false;
         }
     }
-    onModeChanged: paintActiveCanvas()
+    onModeChanged: {
+        paintActiveCanvas();
+        if (mode !== "sw") {
+            lapsSheetOpen = false;
+            lapsDragActive = false;
+        }
+    }
+    onSwLapsChanged: {
+        if (swLaps.length === 0) {
+            lapsSheetOpen = false;
+            lapsDragActive = false;
+        }
+    }
     onTimerRemainingSecChanged: if (open && mode === "timer") timerDial.requestPaint()
     onTimerDurationSecChanged: if (open && mode === "timer") timerDial.requestPaint()
     onTimerDoneFlashChanged: if (open && mode === "timer") timerDial.requestPaint()
@@ -693,28 +712,74 @@ DrawerShell {
                         }
                     }
 
-                    Column {
+                    Rectangle {
                         Layout.fillWidth: true
-                        spacing: 2
-                        Repeater {
-                            model: cal.swLaps
-                            RowLayout {
-                                width: parent.width
-                                Text {
-                                    text: "#" + (cal.swLaps.length - index)
-                                    color: Theme.fgDim
-                                    font.family: Theme.monoFont
-                                    font.pixelSize: Theme.textXs
-                                    Layout.fillWidth: true
+                        Layout.preferredHeight: 20
+                        visible: cal.swLaps.length > 0
+                        radius: Theme.radiusSm
+                        color: swLapPreviewMa.containsMouse
+                            ? Qt.darker(Theme.bgBase, 1.32)
+                            : "transparent"
+                        Behavior on color { ColorAnimation { duration: Theme.animHover } }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 6
+
+                            Text {
+                                text: "#" + cal.swLaps.length
+                                color: Theme.fgDim
+                                font.family: Theme.monoFont
+                                font.pixelSize: Theme.textXs
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            Text {
+                                text: cal.swLaps.length > 0 ? cal.swLaps[0] : ""
+                                color: Theme.fgMuted
+                                font.family: Theme.monoFont
+                                font.pixelSize: Theme.textXs
+                                font.features: ({ "tnum": 1 })
+                            }
+                        }
+
+                        MouseArea {
+                            id: swLapPreviewMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            property real pressY: 0
+                            property bool didDrag: false
+                            onPressed: mouse => {
+                                pressY = mapToItem(lapsSheetClip, 0, mouse.y).y;
+                                didDrag = false;
+                            }
+                            onPositionChanged: mouse => {
+                                if (!pressed) return;
+                                let curY = mapToItem(lapsSheetClip, 0, mouse.y).y;
+                                let delta = curY - pressY;
+                                if (!didDrag && Math.abs(delta) > 4) {
+                                    didDrag = true;
+                                    cal.lapsDragActive = true;
                                 }
-                                Text {
-                                    text: modelData
-                                    color: Theme.fgMuted
-                                    font.family: Theme.monoFont
-                                    font.pixelSize: Theme.textXs
-                                    font.features: ({ "tnum": 1 })
+                                if (didDrag) {
+                                    let base = cal.lapsSheetOpen ? 0 : lapsSheetClip.height;
+                                    cal.lapsDragY = Math.max(0, Math.min(lapsSheetClip.height, base + delta));
                                 }
                             }
+                            onReleased: {
+                                if (didDrag) {
+                                    let openTarget = cal.lapsDragY < lapsSheetClip.height * 0.72;
+                                    cal.lapsDragActive = false;
+                                    cal.lapsSheetOpen = openTarget;
+                                } else {
+                                    cal.lapsSheetOpen = !cal.lapsSheetOpen;
+                                }
+                            }
+                            onCanceled: cal.lapsDragActive = false
                         }
                     }
 
@@ -862,6 +927,166 @@ DrawerShell {
                                     id: delMa; anchors.fill: parent; hoverEnabled: true
                                     onClicked: cal.deleteAlarmRequested(modelData.id)
                                 }
+                            }
+                        }
+                    }
+                }
+
+                // ── STOPWATCH LAPS DRAWER (scoped strictly to the left clock/stopwatch column) ──
+                Item {
+                    id: lapsSheetClip
+                    anchors.fill: parent
+                    clip: true
+                    z: 10
+                    visible: cal.lapsSheetOpen || cal.lapsDragActive || lapsSheet.y < height - 0.5
+
+                    Rectangle {
+                        id: lapsSheet
+                        width: parent.width
+                        height: parent.height
+                        y: cal.lapsDragActive ? cal.lapsDragY : (cal.lapsSheetOpen ? 0 : parent.height)
+                        color: Qt.darker(Theme.bgBase, 1.32)
+                        border.width: 0
+                        radius: Theme.radiusSm
+                        clip: true
+
+                        Behavior on y {
+                            enabled: !cal.lapsDragActive
+                            NumberAnimation {
+                                duration: cal.lapsSheetOpen ? Theme.animEnter : Theme.animExit
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: cal.lapsSheetOpen ? Theme.curveEnter : Theme.curveExit
+                            }
+                        }
+
+                        ListView {
+                            id: lapsListView
+                            anchors.fill: parent
+                            anchors.topMargin: 0
+                            anchors.bottomMargin: 4
+                            clip: true
+                            spacing: 2
+                            interactive: false
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: cal.swLaps
+
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+                                width: ListView.view.width
+                                height: 22
+                                radius: Theme.radiusSm
+                                color: lapRowMa.containsMouse
+                                    ? Qt.darker(Theme.bgBase, 1.48)
+                                    : "transparent"
+                                Behavior on color { ColorAnimation { duration: Theme.animHover } }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 6
+                                    anchors.rightMargin: 6
+                                    spacing: 6
+
+                                    Text {
+                                        text: "#" + (cal.swLaps.length - index)
+                                        color: Theme.fgDim
+                                        font.family: Theme.monoFont
+                                        font.pixelSize: Theme.textXs
+                                        font.features: ({ "tnum": 1 })
+                                    }
+
+                                    Item { Layout.fillWidth: true }
+
+                                    Text {
+                                        text: modelData
+                                        color: index === 0 ? Theme.fgPrimary : Theme.fgMuted
+                                        font.family: Theme.monoFont
+                                        font.pixelSize: Theme.textXs
+                                        font.features: ({ "tnum": 1 })
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: lapRowMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    property real pressY: 0
+                                    property bool didDrag: false
+                                    onPressed: mouse => {
+                                        pressY = mapToItem(lapsSheetClip, 0, mouse.y).y;
+                                        didDrag = false;
+                                    }
+                                    onPositionChanged: mouse => {
+                                        if (!pressed) return;
+                                        let curY = mapToItem(lapsSheetClip, 0, mouse.y).y;
+                                        let delta = curY - pressY;
+                                        if (!didDrag && Math.abs(delta) > 4) {
+                                            didDrag = true;
+                                            cal.lapsDragActive = true;
+                                        }
+                                        if (didDrag) {
+                                            cal.lapsDragY = Math.max(0, Math.min(lapsSheetClip.height, delta));
+                                        }
+                                    }
+                                    onReleased: {
+                                        if (didDrag) {
+                                            let openTarget = cal.lapsDragY < lapsSheetClip.height * 0.28;
+                                            cal.lapsDragActive = false;
+                                            cal.lapsSheetOpen = openTarget;
+                                        } else {
+                                            cal.lapsSheetOpen = false;
+                                        }
+                                    }
+                                    onCanceled: cal.lapsDragActive = false
+                                    onWheel: wheel => {
+                                        if (lapsListView.contentHeight <= lapsListView.height) return;
+                                        let maxContentY = Math.max(0, lapsListView.contentHeight - lapsListView.height);
+                                        let step = wheel.angleDelta.y > 0 ? -24 : 24;
+                                        lapsListView.contentY = Math.max(0, Math.min(maxContentY, lapsListView.contentY + step));
+                                    }
+                                }
+                            }
+                        }
+
+                        // Background drag/click/wheel handler for empty space below laps
+                        MouseArea {
+                            anchors.fill: parent
+                            z: -1
+                            cursorShape: Qt.PointingHandCursor
+                            property real pressY: 0
+                            property bool didDrag: false
+                            onPressed: mouse => {
+                                pressY = mapToItem(lapsSheetClip, 0, mouse.y).y;
+                                didDrag = false;
+                            }
+                            onPositionChanged: mouse => {
+                                if (!pressed) return;
+                                let curY = mapToItem(lapsSheetClip, 0, mouse.y).y;
+                                let delta = curY - pressY;
+                                if (!didDrag && Math.abs(delta) > 4) {
+                                    didDrag = true;
+                                    cal.lapsDragActive = true;
+                                }
+                                if (didDrag) {
+                                    cal.lapsDragY = Math.max(0, Math.min(lapsSheetClip.height, delta));
+                                }
+                            }
+                            onReleased: {
+                                if (didDrag) {
+                                    let openTarget = cal.lapsDragY < lapsSheetClip.height * 0.28;
+                                    cal.lapsDragActive = false;
+                                    cal.lapsSheetOpen = openTarget;
+                                } else {
+                                    cal.lapsSheetOpen = false;
+                                }
+                            }
+                            onCanceled: cal.lapsDragActive = false
+                            onWheel: wheel => {
+                                if (lapsListView.contentHeight <= lapsListView.height) return;
+                                let maxContentY = Math.max(0, lapsListView.contentHeight - lapsListView.height);
+                                let step = wheel.angleDelta.y > 0 ? -24 : 24;
+                                lapsListView.contentY = Math.max(0, Math.min(maxContentY, lapsListView.contentY + step));
                             }
                         }
                     }

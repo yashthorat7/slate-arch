@@ -199,10 +199,22 @@ DrawerShell {
                 color: "transparent"
                 opacity: (wifiDrawer.scanning || refMa.containsMouse) ? 1.0 : 0.7
                 SvgIcon {
+                    id: refreshIcon
                     anchors.centerIn: parent
                     name: "refresh-cw"
                     size: 13
                     color: wifiDrawer.scanning ? Theme.accent : Theme.fgPrimary
+                    transformOrigin: Item.Center
+
+                    RotationAnimator {
+                        target: refreshIcon
+                        from: 0
+                        to: 360
+                        duration: 700
+                        loops: Animation.Infinite
+                        running: wifiDrawer.scanning
+                        onRunningChanged: if (!running) refreshIcon.rotation = 0
+                    }
                 }
                 MouseArea {
                     id: refMa

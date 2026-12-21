@@ -427,7 +427,44 @@ window.thunar toolbar button:disabled image {{
     opacity: 0;
 }}
 
-/* Zero background hover in sidebar and file view; calm selection only */
+/* Sidebar & shortcuts pane (GtkTreeView in Thunar 4.x + GtkListBox fallback): calm hover & selection */
+.thunar .shortcuts-pane treeview.view,
+.thunar .shortcuts-pane treeview.view:backdrop,
+.thunar .sidebar treeview.view,
+.thunar .sidebar treeview.view:backdrop {{
+    background-color: {C['bg_base']};
+    background-image: none;
+    color: {C['fg_muted']};
+    border: none;
+    box-shadow: none;
+    outline: none;
+    padding: 1px 6px;
+    -GtkTreeView-vertical-separator: 2;
+}}
+.thunar .shortcuts-pane treeview.view:hover,
+.thunar .sidebar treeview.view:hover {{
+    background-color: transparent;
+    background-image: none;
+    color: {C['fg_primary']};
+    border-radius: {r_sm}px;
+    box-shadow: none;
+    outline: none;
+}}
+.thunar .shortcuts-pane treeview.view:selected,
+.thunar .shortcuts-pane treeview.view:selected:backdrop,
+.thunar .shortcuts-pane treeview.view:selected:hover,
+.thunar .shortcuts-pane treeview.view:selected:focus,
+.thunar .sidebar treeview.view:selected,
+.thunar .sidebar treeview.view:selected:backdrop,
+.thunar .sidebar treeview.view:selected:hover,
+.thunar .sidebar treeview.view:selected:focus {{
+    background-color: {C['bg_elevated']};
+    background-image: none;
+    color: {C['fg_primary']};
+    border-radius: {r_sm}px;
+    box-shadow: none;
+    outline: none;
+}}
 .thunar .sidebar row {{
     min-height: {bar_h}px;
     padding: 1px 6px;
@@ -439,17 +476,22 @@ window.thunar toolbar button:disabled image {{
     outline: none;
 }}
 .thunar .sidebar row:hover {{
-    background: transparent;
-    color: {C['fg_primary']};
-}}
-.thunar .sidebar row:selected, .thunar .sidebar row:selected:backdrop {{
-    background-color: {C['bg_elevated']};
+    background-color: {hover_subtle};
     color: {C['fg_primary']};
     box-shadow: none;
 }}
-.thunar .view:not(.rubberband):hover,
+.thunar .sidebar row:selected,
+.thunar .sidebar row:selected:backdrop,
+.thunar .sidebar row:selected:hover,
+.thunar .sidebar row:selected:focus {{
+    background-color: {C['bg_elevated']};
+    color: {C['fg_primary']};
+    box-shadow: none;
+    outline: none;
+}}
+.thunar .standard-view .view:not(.rubberband):hover,
 .thunar iconview.view:not(.rubberband):hover,
-.thunar treeview.view:not(.rubberband):hover {{
+.thunar .standard-view treeview.view:not(.rubberband):hover {{
     background: transparent;
 }}
 .thunar .view:selected, .thunar .view:selected:backdrop,

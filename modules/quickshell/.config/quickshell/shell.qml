@@ -46,12 +46,23 @@ ShellRoot {
         }
     }
 
-    // Active Hyprland Submap
+    // Active Hyprland Submap + near-instant fullscreen refresh (never fight workspace switches or focus grabs)
     property string activeSubmap: ""
+    Timer {
+        id: wsRefreshTimer
+        interval: 16
+        repeat: false
+        onTriggered: Hyprland.refreshToplevels()
+    }
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "submap") root.activeSubmap = event.data.trim();
+            if (event.name === "fullscreen") {
+                Hyprland.refreshToplevels();
+            } else if (event.name === "workspacev2") {
+                wsRefreshTimer.restart();
+            }
         }
     }
 
@@ -253,7 +264,7 @@ ShellRoot {
 
     function lapStopwatch() {
         if (root.swElapsedMs <= 0) return;
-        let next = [root.fmtStopwatch(root.swElapsedMs)].concat(root.swLaps).slice(0, 4);
+        let next = [root.fmtStopwatch(root.swElapsedMs)].concat(root.swLaps);
         root.swLaps = next;
     }
 
@@ -474,26 +485,40 @@ ShellRoot {
     }
 
     property bool barVisible: true
-    readonly property bool activeWsFullscreen: !!(Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.hasFullscreen)
+    // Only true fullscreen (Hyprland fullscreen >= 2) hides the top bar; maximized (fullscreen == 1) keeps it visible.
+    // Scan workspace toplevels rather than activeToplevel so layer-shell focus grabs never leave this stale.
+    readonly property bool activeWsFullscreen: {
+        let ws = Hyprland.focusedWorkspace;
+        if (!ws || !ws.hasFullscreen) return false;
+        let toplevels = Hyprland.toplevels ? [...Hyprland.toplevels.values] : [];
+        for (let i = 0; i < toplevels.length; i++) {
+            let t = toplevels[i];
+            if (t && t.workspace && t.workspace.id === ws.id && t.lastIpcObject) {
+                if ((t.lastIpcObject.fullscreen || 0) >= 2) return true;
+            }
+        }
+        return false;
+    }
     readonly property bool barEffectiveVisible: (!topBar.waitingForUnlock) && (root.barVisible || notifToasts.visible)
+    readonly property bool barShown: root.barEffectiveVisible && !root.activeWsFullscreen
+    // Integer-snapped Y coordinate of the top bar's 1px bottom border (23 when shown, -1 when fully hidden/fullscreen)
+    readonly property real barEdgeY: Math.round(topBar.barEntrance * Theme.barHeight) - Theme.borderWidth
 
     IpcHandler {
         target: "bar"
+        // Disable manual bar toggling on true fullscreen workspaces; bar returns on exiting fullscreen or switching workspace.
         function toggle(): void {
-            root.barVisible = !root.barVisible;
-            if (!root.barVisible) root.closeAllDrawers(null);
+            if (!root.activeWsFullscreen) root.barVisible = !root.barVisible;
         }
         function reveal(): void {
-            root.barVisible = true;
+            if (!root.activeWsFullscreen) root.barVisible = true;
         }
         function hide(): void {
-            root.barVisible = false;
-            root.closeAllDrawers(null);
+            if (!root.activeWsFullscreen) root.barVisible = false;
         }
         function togglePower(): void {
             let next = !pwrPopup.open;
             if (next) {
-                root.barVisible = true;
                 pwrPopup.keyboardMode = true;
                 launcherPopup.open = false;
                 clipboardPopup.open = false;
@@ -508,7 +533,6 @@ ShellRoot {
             }
         }
         function open(name: string): void {
-            root.barVisible = true;
             notifToastModel.clear();
             launcherPopup.open = false;
             clipboardPopup.open = false;
@@ -529,7 +553,6 @@ ShellRoot {
             root.closeAllDrawers(null);
         }
         function calMode(mode: string): void {
-            root.barVisible = true;
             notifToastModel.clear();
             launcherPopup.open = false;
             clipboardPopup.open = false;
@@ -604,7 +627,7 @@ ShellRoot {
             let a0 = acts.length > 0 ? (acts[0].text || "") : "";
             let a1 = acts.length > 1 ? (acts[1].text || "") : "";
             let tStr = Qt.formatDateTime(new Date(), "hh:mm AP");
-            let tMs = isUrgent ? 0 : (n.expireTimeout > 0 ? Math.min(9200, Math.max(1900, Math.round((n.expireTimeout * 1000) / 1.3))) : 3450);
+            let tMs = isUrgent ? 0 : (n.expireTimeout > 0 ? Math.min(4600, Math.max(950, Math.round((n.expireTimeout * 1000) / 2.6))) : 1725);
 
             let entry = {
                 nid: nid,
@@ -640,7 +663,8 @@ ShellRoot {
     CalendarPopup {
         id: calPopup
         anchorItem: timeTxt
-        barWidth: topBar.width
+        barWidth: topBar.screen ? topBar.screen.width : 1920
+        barEdgeY: root.barEdgeY
         holdsKeyboardFocus: root.activeDrawer === calPopup
         onEscapePressed: root.closeAllDrawers(null)
         onActivated: root.activeDrawer = calPopup
@@ -666,7 +690,8 @@ ShellRoot {
     CpuPopup {
         id: cpuPopup
         anchorItem: sysGroup
-        barWidth: topBar.width
+        barWidth: topBar.screen ? topBar.screen.width : 1920
+        barEdgeY: root.barEdgeY
         holdsKeyboardFocus: root.activeDrawer === cpuPopup
         onEscapePressed: root.closeAllDrawers(null)
         onActivated: root.activeDrawer = cpuPopup
@@ -677,7 +702,8 @@ ShellRoot {
     NotifPopup {
         id: notifPopup
         anchorItem: notifBtn
-        barWidth: topBar.width
+        barWidth: topBar.screen ? topBar.screen.width : 1920
+        barEdgeY: root.barEdgeY
         holdsKeyboardFocus: root.activeDrawer === notifPopup
         onEscapePressed: root.closeAllDrawers(null)
         onActivated: root.activeDrawer = notifPopup
@@ -695,14 +721,15 @@ ShellRoot {
     NotifToasts {
         id: notifToasts
         model: notifToastModel
-        barShown: root.barEffectiveVisible && !root.activeWsFullscreen
+        barEdgeY: root.barEdgeY
         onDismissToast: nid => root.dismissToastById(nid)
         onInvokeToastAction: (nid, idx) => root.invokeNotifAction(nid, idx)
     }
     AudioPopup {
         id: audioPopup
         anchorItem: volGroup
-        barWidth: topBar.width
+        barWidth: topBar.screen ? topBar.screen.width : 1920
+        barEdgeY: root.barEdgeY
         holdsKeyboardFocus: root.activeDrawer === audioPopup
         onEscapePressed: root.closeAllDrawers(null)
         onActivated: root.activeDrawer = audioPopup
@@ -712,7 +739,8 @@ ShellRoot {
     WifiPopup {
         id: wifiPopup
         anchorItem: wifiBtn
-        barWidth: topBar.width
+        barWidth: topBar.screen ? topBar.screen.width : 1920
+        barEdgeY: root.barEdgeY
         holdsKeyboardFocus: root.activeDrawer === wifiPopup
         onEscapePressed: root.closeAllDrawers(null)
         onActivated: root.activeDrawer = wifiPopup
@@ -723,7 +751,8 @@ ShellRoot {
     PowerPopup {
         id: pwrPopup
         anchorItem: pwrBtn
-        barWidth: topBar.width
+        barWidth: topBar.screen ? topBar.screen.width : 1920
+        barEdgeY: root.barEdgeY
         holdsKeyboardFocus: root.activeDrawer === pwrPopup
         onEscapePressed: root.closeAllDrawers(null)
         onActivated: root.activeDrawer = pwrPopup
@@ -805,10 +834,25 @@ ShellRoot {
         anchors { top: true; left: true; right: true }
         implicitHeight: Theme.barHeight
         color: "transparent"
-        visible: root.barEffectiveVisible || barEntrance > 0.001
+        // Stay mapped after unlock so Hyprland never runs asymmetric layer_in/layer_out animations
+        // or resets topBar.width to 0; input mask collapses to 0px when hidden for full click-through.
+        visible: !topBar.waitingForUnlock
+        // Keep layer & exclusiveZone fixed across fullscreen workspace switches so Hyprland never
+        // re-parents or reconfigures topBar mid-slide (fullscreen: 2 already spans the full monitor).
         exclusiveZone: root.barVisible ? Theme.barHeight : 0
         WlrLayershell.namespace: "quickshell:topbar"
-        WlrLayershell.layer: root.barVisible ? WlrLayer.Top : WlrLayer.Overlay
+        WlrLayershell.layer: WlrLayer.Overlay
+
+        mask: Region {
+            item: topBarMask
+        }
+        Item {
+            id: topBarMask
+            x: 0
+            y: 0
+            width: topBar.width
+            height: root.barShown ? topBar.height : 0
+        }
 
         // Smooth top-edge slide entrance/exit.
         // At boot, if hyprlock is covering the screen, wait until unlock so the
@@ -829,9 +873,9 @@ ShellRoot {
 
         Connections {
             target: root
-            function onBarEffectiveVisibleChanged() {
+            function onBarShownChanged() {
                 if (topBar.bootDone) {
-                    topBar.barEntrance = root.barEffectiveVisible ? 1.0 : 0.0;
+                    topBar.barEntrance = root.barShown ? 1.0 : 0.0;
                 }
             }
         }
@@ -846,7 +890,7 @@ ShellRoot {
             easing.type: Easing.InOutCubic
             onFinished: {
                 topBar.bootDone = true;
-                topBar.barEntrance = root.barEffectiveVisible ? 1.0 : 0.0;
+                topBar.barEntrance = root.barShown ? 1.0 : 0.0;
             }
         }
 
@@ -891,9 +935,8 @@ ShellRoot {
             color: Theme.bgSurface
             z: 0
             transform: Translate {
-                y: (topBar.barEntrance - 1.0) * Theme.barHeight
+                y: Math.round(topBar.barEntrance * Theme.barHeight) - Theme.barHeight
             }
-            opacity: topBar.barEntrance
 
             Rectangle {
                 id: barBottomBorder
@@ -911,9 +954,8 @@ ShellRoot {
             anchors.top: parent.top; anchors.bottom: parent.bottom
             spacing: 2
             z: 1
-            opacity: topBar.barEntrance
             transform: Translate {
-                y: (topBar.barEntrance - 1.0) * Theme.barHeight
+                y: Math.round(topBar.barEntrance * Theme.barHeight) - Theme.barHeight
             }
 
             ListModel { id: wsModel }
@@ -1027,7 +1069,7 @@ ShellRoot {
                 Layout.leftMargin: 8
                 text: "[" + root.activeSubmap + "]"
                 color: Theme.fgPrimary
-                font.family: Theme.uiFont
+                font.family: Theme.monoFont
                 font.weight: Font.Medium
                 font.pixelSize: Theme.textSm
             }
@@ -1038,9 +1080,8 @@ ShellRoot {
             id: clkGroup
             anchors.fill: parent
             z: 1
-            opacity: topBar.barEntrance
             transform: Translate {
-                y: (topBar.barEntrance - 1.0) * Theme.barHeight
+                y: Math.round(topBar.barEntrance * Theme.barHeight) - Theme.barHeight
             }
             readonly property bool hovered: dateMa.containsMouse || timeMa.containsMouse || dayMa.containsMouse || calPopup.open
 
@@ -1134,17 +1175,16 @@ ShellRoot {
         RowLayout {
             anchors.right: parent.right; anchors.rightMargin: 6
             anchors.top: parent.top; anchors.bottom: parent.bottom
-            spacing: 12
+            spacing: 8
             z: 1
-            opacity: topBar.barEntrance
             transform: Translate {
-                y: (topBar.barEntrance - 1.0) * Theme.barHeight
+                y: Math.round(topBar.barEntrance * Theme.barHeight) - Theme.barHeight
             }
 
             // Grouped CPU + RAM Telemetry (shared hover 70% -> 100%, feels like one clean unit)
             RowLayout {
                 id: sysGroup
-                spacing: 8
+                spacing: 6
                 Layout.fillHeight: true
                 opacity: (cpuMa.containsMouse || ramMa.containsMouse || cpuPopup.open) ? 1.0 : 0.7
                 Behavior on opacity { NumberAnimation { duration: Theme.animFade; easing.type: Easing.OutCubic } }

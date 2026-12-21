@@ -42,22 +42,22 @@ PopupWindow {
 
     visible: delayedActive && segments.length > 0 && anchorItem !== null
     color: "transparent"
-    implicitWidth: contentRow.implicitWidth
-    implicitHeight: Math.max(22, contentRow.implicitHeight)
+    implicitWidth: contentRow.implicitWidth + 4
+    implicitHeight: Math.max(24, contentRow.implicitHeight) + 4
 
     anchor.item: anchorItem
     anchor.edges: Edges.Bottom
     anchor.gravity: Edges.Bottom
-    anchor.margins.top: 0
+    anchor.margins.top: 4
 
     Rectangle {
         anchors.fill: parent
+        anchors.margins: 1
         color: Theme.bgSurface
-        radius: Theme.radiusTip + 2
+        radius: Theme.radiusControl
         border.width: Theme.borderWidth
         border.color: Theme.borderBar
         antialiasing: true
-        clip: true
         opacity: tip.delayedActive ? 1.0 : 0.0
         Behavior on opacity {
             NumberAnimation {
@@ -70,7 +70,7 @@ PopupWindow {
         Row {
             id: contentRow
             anchors.centerIn: parent
-            height: parent.height
+            height: parent.height - 2
 
             Repeater {
                 model: tip.segments
@@ -80,7 +80,7 @@ PopupWindow {
                     required property int index
                     height: contentRow.height
 
-                    // Edge-to-edge 1px vertical divider between tooltip segments
+                    // Clean 1px vertical divider between tooltip segments (stays inside rounded border)
                     Rectangle {
                         visible: index > 0
                         width: 1

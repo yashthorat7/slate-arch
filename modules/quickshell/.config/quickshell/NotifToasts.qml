@@ -1,13 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 
 PanelWindow {
     id: toastWin
     property var model: null
-    property bool barShown: true
+    property real barEdgeY: Theme.barHeight - Theme.borderWidth
     signal dismissToast(int nid)
     signal invokeToastAction(int nid, int actionIdx)
 
@@ -33,7 +32,7 @@ PanelWindow {
     readonly property real drawnHeight: toastWin.progress * toastWin.bodyHeight
     readonly property real shoulderScale: Math.max(0.0, Math.min(1.0, drawnHeight / 14.0))
 
-    // Constant Wayland surface overlapping the top bar's 1px bottom border so shoulders fuse seamlessly
+    // Fixed Wayland surface anchored at top: 0, locked 1:1 to barEdgeY (same as DrawerShell)
     visible: hasToasts || progress > 0.001
     exclusionMode: ExclusionMode.Ignore
     anchors {
@@ -41,12 +40,12 @@ PanelWindow {
         right: true
     }
     margins {
-        top: toastWin.barShown ? (Theme.barHeight - Theme.borderWidth) : 0
+        top: 0
         right: 0
     }
 
     implicitWidth: 272 + leftShoulderW + rightShoulderW
-    implicitHeight: 380 + Theme.borderWidth
+    implicitHeight: 380 + Theme.barHeight
     color: "transparent"
 
     mask: Region {
@@ -60,115 +59,21 @@ PanelWindow {
     Item {
         id: clickRegion
         anchors.top: parent.top
-        anchors.topMargin: Theme.borderWidth
+        anchors.topMargin: Math.max(0, toastWin.barEdgeY + Theme.borderWidth)
         anchors.left: parent.left
         anchors.leftMargin: toastWin.leftShoulderW
         anchors.right: parent.right
         anchors.rightMargin: toastWin.rightShoulderW
-        height: Math.min(parent.height - Theme.borderWidth, toastList.contentHeight) + Theme.borderWidth
+        height: Math.min(380, toastList.contentHeight) + Theme.borderWidth
     }
 
-    // Covers the top bar's 1px bottom border directly across the toast opening (no seam)
-    Rectangle {
-        x: toastWin.leftShoulderW
-        y: 0
-        width: toastWin.implicitWidth - toastWin.leftShoulderW - toastWin.rightShoulderW
-        height: Theme.borderWidth
-        color: Theme.bgSurface
-        visible: toastWin.hasToasts || toastWin.progress > 0.001
-        z: 2
-    }
-
-    // Left concave outer shoulder — concentric filled quarter-circles matching DrawerShell
-    Shape {
-        id: leftSh
-        readonly property real b: Theme.borderWidth
-        readonly property real sh: toastWin.leftShoulderW
-        width: leftSh.sh + leftSh.b
-        height: leftSh.sh + leftSh.b
-        anchors.left: parent.left
-        anchors.top: parent.top
-        visible: (toastWin.hasToasts || toastWin.progress > 0.001) && toastWin.shoulderScale > 0.001
-        z: 2
-        antialiasing: true
-        layer.enabled: true
-        layer.smooth: true
-        layer.samples: 4
-        transformOrigin: Item.TopRight
-        scale: toastWin.shoulderScale
-
-        ShapePath {
-            fillColor: Theme.borderBar
-            strokeWidth: 0
-            startX: 0; startY: 0
-            PathLine { x: leftSh.sh + leftSh.b; y: 0 }
-            PathLine { x: leftSh.sh + leftSh.b; y: leftSh.sh + leftSh.b }
-            PathLine { x: leftSh.sh; y: leftSh.sh + leftSh.b }
-            PathArc {
-                x: 0; y: leftSh.b
-                radiusX: leftSh.sh; radiusY: leftSh.sh
-                direction: PathArc.Counterclockwise
-            }
-            PathLine { x: 0; y: 0 }
-        }
-        ShapePath {
-            fillColor: Theme.bgSurface
-            strokeWidth: 0
-            startX: 0; startY: 0
-            PathLine { x: leftSh.sh + leftSh.b; y: 0 }
-            PathLine { x: leftSh.sh + leftSh.b; y: leftSh.sh + leftSh.b }
-            PathArc {
-                x: 0; y: 0
-                radiusX: leftSh.sh + leftSh.b; radiusY: leftSh.sh + leftSh.b
-                direction: PathArc.Counterclockwise
-            }
-        }
-    }
-
-    // Right concave outer shoulder — 4px circular radius matching Hyprland gap_outer
-    Shape {
-        id: rightSh
-        readonly property real b: Theme.borderWidth
-        readonly property real sh: toastWin.rightShoulderW
-        width: rightSh.sh + rightSh.b
-        height: rightSh.sh + rightSh.b
-        anchors.right: parent.right
-        anchors.top: parent.top
-        visible: (toastWin.hasToasts || toastWin.progress > 0.001) && toastWin.shoulderScale > 0.001
-        z: 2
-        antialiasing: true
-        layer.enabled: true
-        layer.smooth: true
-        layer.samples: 4
-        transformOrigin: Item.TopLeft
-        scale: toastWin.shoulderScale
-
-        ShapePath {
-            fillColor: Theme.borderBar
-            strokeWidth: 0
-            startX: 0; startY: 0
-            PathLine { x: rightSh.sh + rightSh.b; y: 0 }
-            PathLine { x: rightSh.sh + rightSh.b; y: rightSh.b }
-            PathArc {
-                x: rightSh.b; y: rightSh.sh + rightSh.b
-                radiusX: rightSh.sh; radiusY: rightSh.sh
-                direction: PathArc.Counterclockwise
-            }
-            PathLine { x: 0; y: rightSh.sh + rightSh.b }
-            PathLine { x: 0; y: 0 }
-        }
-        ShapePath {
-            fillColor: Theme.bgSurface
-            strokeWidth: 0
-            startX: 0; startY: 0
-            PathLine { x: rightSh.sh + rightSh.b; y: 0 }
-            PathArc {
-                x: 0; y: rightSh.sh + rightSh.b
-                radiusX: rightSh.sh + rightSh.b; radiusY: rightSh.sh + rightSh.b
-                direction: PathArc.Counterclockwise
-            }
-            PathLine { x: 0; y: 0 }
-        }
+    // Shared top seam cover + left/right concave outer shoulders locked 1:1 to barEdgeY
+    DrawerShoulders {
+        y: toastWin.barEdgeY
+        leftShoulderW: toastWin.leftShoulderW
+        rightShoulderW: toastWin.rightShoulderW
+        shoulderScale: toastWin.shoulderScale
+        active: toastWin.hasToasts || toastWin.progress > 0.001
     }
 
     // Clipped container starting directly below the top bar's 1px border row (hides top border)
@@ -176,12 +81,12 @@ PanelWindow {
         id: clipBox
         z: 1
         anchors.top: parent.top
-        anchors.topMargin: toastWin.barShown ? Theme.borderWidth : 0
-        anchors.bottom: parent.bottom
+        anchors.topMargin: toastWin.barEdgeY + Theme.borderWidth
         anchors.left: parent.left
         anchors.leftMargin: toastWin.leftShoulderW
         anchors.right: parent.right
         anchors.rightMargin: toastWin.rightShoulderW
+        height: 380
         clip: true
 
         // Stacked pile container (exact same Theme.bgSurface & borderBar as DrawerShell, max 3 toasts)
@@ -270,7 +175,7 @@ PanelWindow {
                 }
 
                 Timer {
-                    interval: card.timeoutMs > 0 ? card.timeoutMs : 3080
+                    interval: card.timeoutMs > 0 ? card.timeoutMs : 1540
                     running: card.timeoutMs > 0 && !cardMa.containsMouse
                     repeat: false
                     onTriggered: toastWin.dismissToast(card.nid)

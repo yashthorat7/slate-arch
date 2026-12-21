@@ -99,6 +99,7 @@ Singleton {{
 singleton Theme 1.0 Theme.qml
 SvgIcon 1.0 SvgIcon.qml
 Tooltip 1.0 Tooltip.qml
+DrawerShoulders 1.0 DrawerShoulders.qml
 DrawerShell 1.0 DrawerShell.qml
 CalendarPopup 1.0 CalendarPopup.qml
 CpuPopup 1.0 CpuPopup.qml

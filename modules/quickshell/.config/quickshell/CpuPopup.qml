@@ -20,14 +20,28 @@ DrawerShell {
     property string diskText: "--"
     property int diskPercent: 0
     property var topProcs: []
+    property var allProcs: []
+    property string sortBy: "cpu"
     property var cpuHistory: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
     property var prevCores: []
     property var corePcts: []
 
     contentWidth: 272
-    contentHeight: 312
+    contentHeight: mainCol.implicitHeight + 12
     alignRight: true
     rightOffset: 4
+
+    function updateTopProcs() {
+        let arr = allProcs.slice();
+        if (sortBy === "mem") {
+            arr.sort((a, b) => b.rssKb - a.rssKb || b.cpuVal - a.cpuVal);
+        } else {
+            arr.sort((a, b) => b.cpuVal - a.cpuVal || b.rssKb - a.rssKb);
+        }
+        topProcs = arr.slice(0, 6);
+    }
+
+    onSortByChanged: updateTopProcs()
 
     onCpuPercentChanged: {
         let next = cpuHistory.slice(1);
@@ -37,7 +51,7 @@ DrawerShell {
 
     Process {
         id: detailProc
-        command: ["sh", "-c", "model=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo | sed -E 's/.*Core\\(TM\\) //; s/ CPU.*//'); temp=$(sensors 2>/dev/null | awk '/Package id 0:/{gsub(/[+°C]/,\"\",$4); printf \"%.0f°C\", $4; exit}'); load=$(awk '{print $1}' /proc/loadavg); up=$(awk '{s=int($1); d=int(s/86400); h=int((s%86400)/3600); m=int((s%3600)/60); if(d>0) printf \"%dd %dh\", d, h; else if(h>0) printf \"%dh %dm\", h, m; else printf \"%dm\", m}' /proc/uptime); gpu=$(nvidia-smi --query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n1 | awk -F', ' '{gsub(/NVIDIA GeForce /,\"\",$1); printf \"%s\\037%d\\037%.0f°C\\037%s / %s MB\", $1, $2, $3, $4, $5}'); disk=$(df -h / | awk 'NR==2{gsub(/%/,\"\",$5); printf \"%s / %s\\037%d\", $3, $2, $5}'); procs=$(ps -eo comm,%cpu,%mem --sort=-%cpu --no-headers | head -n 5 | awk '{printf \"%s~%s%%~%s%%;\", $1, $2, $3}'); cores=$(awk '/^cpu[0-9]+ /{printf \"%s,%s;\", $2+$3+$4+$7+$8, $5+$6}' /proc/stat); printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s\\037%s\\037%s' \"${model:-CPU}\" \"${temp:---°C}\" \"${load:---}\" \"$up\" \"${gpu:-GPU\\0370\\037--°C\\037--}\" \"${disk:---\\0370}\" \"$procs\" \"$cores\""]
+        command: ["sh", "-c", "model=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo | sed -E 's/.*Core\\(TM\\) //; s/ CPU.*//'); temp=$(sensors 2>/dev/null | awk '/Package id 0:/{gsub(/[+°C]/,\"\",$4); printf \"%.0f°C\", $4; exit}'); load=$(awk '{print $1}' /proc/loadavg); up=$(awk '{s=int($1); d=int(s/86400); h=int((s%86400)/3600); m=int((s%3600)/60); if(d>0) printf \"%dd %dh\", d, h; else if(h>0) printf \"%dh %dm\", h, m; else printf \"%dm\", m}' /proc/uptime); gpu=$(nvidia-smi --query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n1 | awk -F', ' '{gsub(/NVIDIA GeForce /,\"\",$1); printf \"%s\\037%d\\037%.0f°C\\037%s / %s MB\", $1, $2, $3, $4, $5}'); disk=$(df -h / | awk 'NR==2{gsub(/%/,\"\",$5); printf \"%s / %s\\037%d\", $3, $2, $5}'); ncores=$(nproc 2>/dev/null || echo 1); procs=$(ps -eo %cpu,rss,comm --no-headers | awk -v nc=\"$ncores\" '{cpu=$1+0; rss=$2+0; $1=\"\"; $2=\"\"; sub(/^[[:space:]]+/,\"\"); name=$0; if(name==\"\") next; gsub(/[~;\\037]/,\" \",name); c[name]+=cpu; r[name]+=rss; n[name]++} END{for(k in c){printf \"%s~%.1f~%.0f~%d;\", k, c[k]/nc, r[k], n[k]}}'); cores=$(awk '/^cpu[0-9]+ /{printf \"%s,%s;\", $2+$3+$4+$7+$8, $5+$6}' /proc/stat); printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s\\037%s\\037%s' \"${model:-CPU}\" \"${temp:---°C}\" \"${load:---}\" \"$up\" \"${gpu:-GPU\\0370\\037--°C\\037--}\" \"${disk:---\\0370}\" \"$procs\" \"$cores\""]
         stdout: SplitParser {
             onRead: data => {
                 let p = data.trim().split("\x1f");
@@ -52,10 +66,23 @@ DrawerShell {
                     cpuDrawer.gpuVram = p[7] || "--";
                     cpuDrawer.diskText = p[8] || "--";
                     cpuDrawer.diskPercent = parseInt(p[9]) || 0;
-                    cpuDrawer.topProcs = (p[10] || "").split(";").filter(s => s.length > 0).map(s => {
+                    cpuDrawer.allProcs = (p[10] || "").split(";").filter(s => s.length > 0).map(s => {
                         let cols = s.split("~");
-                        return { name: cols[0] || "", cpu: cols[1] || "0%", mem: cols[2] || "0%" };
+                        let cpuVal = parseFloat(cols[1]) || 0;
+                        let rssKb = parseFloat(cols[2]) || 0;
+                        let count = parseInt(cols[3]) || 1;
+                        let memMb = rssKb / 1024.0;
+                        let memStr = memMb >= 1024 ? (memMb / 1024.0).toFixed(1) + "G" : Math.round(memMb) + "M";
+                        return {
+                            name: cols[0] || "",
+                            cpuVal: cpuVal,
+                            cpu: cpuVal.toFixed(1) + "%",
+                            rssKb: rssKb,
+                            mem: memStr,
+                            count: count
+                        };
                     });
+                    cpuDrawer.updateTopProcs();
                     let cur = (p[11] || "").split(";").filter(s => s.length > 0).map(s => {
                         let kv = s.split(",");
                         return { busy: parseFloat(kv[0]) || 0, idle: parseFloat(kv[1]) || 0 };
@@ -87,7 +114,10 @@ DrawerShell {
     }
 
     ColumnLayout {
-        anchors.fill: parent
+        id: mainCol
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
         anchors.margins: 6
         spacing: 7
 
@@ -233,47 +263,100 @@ DrawerShell {
             }
         }
 
-        // Top 5 Processes (self-contained, no external top app)
+        // Top 6 Consolidated Apps (grouped by program name, click CPU/MEM to sort)
         ColumnLayout {
             Layout.fillWidth: true
             Layout.topMargin: 2
-            spacing: 3
+            spacing: 4
 
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: "Processes"; color: Theme.fgDim; font.family: Theme.uiFont; font.weight: Font.Medium; font.pixelSize: Theme.textXs; Layout.fillWidth: true }
-                Text { text: "CPU"; color: Theme.fgDim; font.family: Theme.uiFont; font.weight: Font.Medium; font.pixelSize: Theme.textXs; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }
-                Text { text: "MEM"; color: Theme.fgDim; font.family: Theme.uiFont; font.weight: Font.Medium; font.pixelSize: Theme.textXs; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }
+                spacing: 6
+                Text {
+                    text: "Apps"
+                    color: Theme.fgDim
+                    font.family: Theme.uiFont
+                    font.weight: Font.Medium
+                    font.pixelSize: Theme.textXs
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: "CPU"
+                    color: cpuDrawer.sortBy === "cpu" ? Theme.accent : (cpuSortMa.containsMouse ? Theme.fgPrimary : Theme.fgDim)
+                    font.family: Theme.uiFont
+                    font.weight: cpuDrawer.sortBy === "cpu" ? Font.DemiBold : Font.Medium
+                    font.pixelSize: Theme.textXs
+                    Layout.preferredWidth: 44
+                    horizontalAlignment: Text.AlignRight
+                    MouseArea {
+                        id: cpuSortMa
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        hoverEnabled: true
+                        onClicked: cpuDrawer.sortBy = "cpu"
+                    }
+                }
+                Text {
+                    text: "MEM"
+                    color: cpuDrawer.sortBy === "mem" ? Theme.accent : (memSortMa.containsMouse ? Theme.fgPrimary : Theme.fgDim)
+                    font.family: Theme.uiFont
+                    font.weight: cpuDrawer.sortBy === "mem" ? Font.DemiBold : Font.Medium
+                    font.pixelSize: Theme.textXs
+                    Layout.preferredWidth: 44
+                    horizontalAlignment: Text.AlignRight
+                    MouseArea {
+                        id: memSortMa
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        hoverEnabled: true
+                        onClicked: cpuDrawer.sortBy = "mem"
+                    }
+                }
             }
 
             Repeater {
                 model: cpuDrawer.topProcs
                 RowLayout {
+                    required property var modelData
                     Layout.fillWidth: true
-                    Text {
-                        text: modelData.name
-                        color: Theme.fgPrimary
-                        font.family: Theme.uiFont
-                        font.pixelSize: Theme.textSm
-                        elide: Text.ElideRight
+                    spacing: 6
+
+                    RowLayout {
                         Layout.fillWidth: true
+                        spacing: 4
+                        Text {
+                            text: modelData.name
+                            color: Theme.fgPrimary
+                            font.family: Theme.uiFont
+                            font.pixelSize: Theme.textSm
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Text {
+                            visible: modelData.count > 1
+                            text: "×" + modelData.count
+                            color: Theme.fgDim
+                            font.family: Theme.uiFont
+                            font.pixelSize: Theme.textXs
+                            font.features: ({ "tnum": 1 })
+                        }
                     }
                     Text {
                         text: modelData.cpu
-                        color: Theme.fgMuted
+                        color: cpuDrawer.sortBy === "cpu" ? Theme.fgPrimary : Theme.fgMuted
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.textSm
                         font.features: ({ "tnum": 1 })
-                        Layout.preferredWidth: 46
+                        Layout.preferredWidth: 44
                         horizontalAlignment: Text.AlignRight
                     }
                     Text {
                         text: modelData.mem
-                        color: Theme.fgDim
+                        color: cpuDrawer.sortBy === "mem" ? Theme.fgPrimary : Theme.fgDim
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.textSm
                         font.features: ({ "tnum": 1 })
-                        Layout.preferredWidth: 46
+                        Layout.preferredWidth: 44
                         horizontalAlignment: Text.AlignRight
                     }
                 }
